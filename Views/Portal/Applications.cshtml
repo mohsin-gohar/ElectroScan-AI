@@ -1,0 +1,121 @@
+@model List<JobApplication>
+@{
+    Layout = "_DashboardLayout";
+    var mode = ViewBag.Mode as string ?? "sent";
+    var isReceived = mode == "received";
+    ViewData["Title"] = isReceived ? "Applications received" : "My applications";
+    ViewData["Subtitle"] = isReceived ? "Review, shortlist and decide" : "Proposals you have sent";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@(isReceived ? "Applications received" : "My applications")</h1>
+        <p>@Model.Count total · @Model.Count(a => a.Status == ApplicationStatus.Pending) pending · @Model.Count(a => a.Status == ApplicationStatus.Accepted) accepted</p>
+    </div>
+    <div class="page-actions">
+        @if (isReceived)
+        {
+            <a asp-action="MyJobs" class="btn btn-ghost btn-sm">Manage jobs</a>
+        }
+        else
+        {
+            <a asp-controller="Jobs" asp-action="Index" class="btn btn-primary btn-sm">Find more jobs</a>
+        }
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card card-pad empty">
+        <div class="empty-icon"><svg class="icon"><use href="#i-file" /></svg></div>
+        <h3>@(isReceived ? "No applications yet" : "You haven't applied to anything yet")</h3>
+        <p>@(isReceived ? "Applications will appear here as soon as electricians respond to your jobs." : "Browse open jobs and send your first proposal.")</p>
+        <a asp-controller="Jobs" asp-action="Index" class="btn btn-primary btn-sm">Browse jobs</a>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>@(isReceived ? "Applicant" : "Job")</th>
+                    <th>@(isReceived ? "Applied to" : "Company")</th>
+                    <th>Proposed rate</th>
+                    <th>Cover note</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    @if (isReceived)
+                    {
+                        <th style="text-align:right">Decision</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var application in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (isReceived)
+                            {
+                                <div class="cell-person">
+                                    <span class="avatar avatar-sm green">@(application.Electrician?.User?.Initials ?? "?")</span>
+                                    <div>
+                                        <span class="primary-cell">@(application.Electrician?.User?.FullName ?? "Applicant")</span>
+                                        <span class="sub-cell">@(application.Electrician?.Specialty ?? "")</span>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <a asp-controller="Jobs" asp-action="Details" asp-route-id="@application.JobId" class="primary-cell">@(application.Job?.Title ?? "Job")</a>
+                                <span class="sub-cell">@(application.Job?.Category ?? "")</span>
+                            }
+                        </td>
+                        <td>
+                            @if (isReceived)
+                            {
+                                <span>@(application.Job?.Title ?? "—")</span>
+                                <span class="sub-cell">$@(application.Job?.Budget.ToString("N0") ?? "0") budget</span>
+                            }
+                            else
+                            {
+                                <span>@(application.Job?.Company?.CompanyName ?? "—")</span>
+                                <span class="sub-cell">@(application.Job?.Location ?? "")</span>
+                            }
+                        </td>
+                        <td class="nowrap">$@application.ProposedRate.ToString("N0")</td>
+                        <td style="max-width:280px">
+                            <span class="small muted">@(string.IsNullOrWhiteSpace(application.CoverLetter) ? "—" : application.CoverLetter.Length > 96 ? application.CoverLetter.Substring(0, 96) + "…" : application.CoverLetter)</span>
+                        </td>
+                        <td>
+                            <span class="badge @(application.Status == ApplicationStatus.Accepted ? "badge-green" : application.Status == ApplicationStatus.Shortlisted ? "badge-cyan" : application.Status == ApplicationStatus.Rejected ? "badge-red" : "badge-amber")">@application.Status</span>
+                        </td>
+                        <td class="nowrap">@application.CreatedAt.ToString("MMM dd, yyyy")</td>
+                        @if (isReceived)
+                        {
+                            <td>
+                                <div class="row-actions">
+                                    <form asp-action="UpdateApplicationStatus" method="post" style="display:inline">
+                                        <input type="hidden" name="id" value="@application.Id" />
+                                        <input type="hidden" name="status" value="@ApplicationStatus.Accepted" />
+                                        <button type="submit" class="icon-btn" title="Accept" aria-label="Accept application">
+                                            <svg class="icon icon-sm"><use href="#i-check" /></svg>
+                                        </button>
+                                    </form>
+                                    <form asp-action="UpdateApplicationStatus" method="post" style="display:inline">
+                                        <input type="hidden" name="id" value="@application.Id" />
+                                        <input type="hidden" name="status" value="@ApplicationStatus.Rejected" />
+                                        <button type="submit" class="icon-btn" title="Reject" aria-label="Reject application">
+                                            <svg class="icon icon-sm"><use href="#i-close" /></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,109 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-card">
+    <span class="eyebrow">Get started free</span>
+    <h1>Create your account</h1>
+    <p class="lead">Choose the role that fits how you work. You can change details later.</p>
+
+    <form asp-controller="Account" asp-action="Register" method="post" data-loading="Creating account…" novalidate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-grid">
+            <div class="form-field span-2">
+                <label asp-for="FullName">Full name *</label>
+                <input asp-for="FullName" class="input" placeholder="e.g. Bilal Ahmed" autocomplete="name" autofocus />
+                <span asp-validation-for="FullName" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Email">Email *</label>
+                <input asp-for="Email" class="input" placeholder="you@company.com" autocomplete="email" />
+                <span asp-validation-for="Email" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Phone">Phone</label>
+                <input asp-for="Phone" class="input" placeholder="+92 300 0000000" autocomplete="tel" />
+                <span asp-validation-for="Phone" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-field span-2">
+                <label asp-for="Role">Account type *</label>
+                <select asp-for="Role" class="select" id="Role">
+                    <option value="Client">Client — I need electrical work done</option>
+                    <option value="Electrician">Electrician — I deliver electrical work</option>
+                    <option value="Company">Company — I hire and manage projects</option>
+                </select>
+                <span asp-validation-for="Role" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-field span-2" data-role-field="Company">
+                <label asp-for="CompanyName">Company name *</label>
+                <input asp-for="CompanyName" class="input" placeholder="e.g. VoltCore Engineering" />
+                <span asp-validation-for="CompanyName" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-field span-2" data-role-field="Electrician">
+                <label asp-for="Specialty">Specialty</label>
+                <input asp-for="Specialty" class="input" placeholder="e.g. Industrial &amp; Commercial" />
+                <span asp-validation-for="Specialty" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Password">Password *</label>
+                <div class="input-group">
+                    <input asp-for="Password" class="input" placeholder="At least 8 characters" autocomplete="new-password" />
+                    <button type="button" class="pwd-toggle" data-reveal aria-label="Show password">
+                        <svg class="icon eye-open"><use href="#i-eye" /></svg>
+                        <svg class="icon eye-off"><use href="#i-eye-off" /></svg>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="ConfirmPassword">Confirm password *</label>
+                <div class="input-group">
+                    <input asp-for="ConfirmPassword" class="input" placeholder="Repeat password" autocomplete="new-password" />
+                    <button type="button" class="pwd-toggle" data-reveal aria-label="Show password">
+                        <svg class="icon eye-open"><use href="#i-eye" /></svg>
+                        <svg class="icon eye-off"><use href="#i-eye-off" /></svg>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-1">
+            Create account <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg>
+        </button>
+
+        <p class="small muted center" style="margin:0.9rem 0 0">
+            By continuing you agree to our terms of service and inspection safety policy.
+        </p>
+    </form>
+
+    <div class="auth-foot">
+        Already have an account? <a asp-controller="Account" asp-action="Login">Sign in</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var role = document.getElementById('Role');
+            if (!role) return;
+            var toggle = function () {
+                document.querySelectorAll('[data-role-field]').forEach(function (field) {
+                    field.style.display = field.dataset.roleField === role.value ? '' : 'none';
+                });
+            };
+            role.addEventListener('change', toggle);
+            toggle();
+        })();
+    </script>
+}

@@ -1,0 +1,293 @@
+@model AdminDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Command centre";
+    ViewData["Subtitle"] = "Platform health, revenue and activity at a glance";
+
+    var roleColors = new Dictionary<string, string>
+    {
+        ["Electrician"] = "#22d3ee",
+        ["Client"] = "#6366f1",
+        ["Company"] = "#fbbf24",
+        ["Admin"] = "#94a3b8"
+    };
+    var totalRoles = Model.RoleDistribution.Sum(r => r.Count);
+    var offset = 0d;
+    var segments = new List<string>();
+    foreach (var role in Model.RoleDistribution)
+    {
+        var pct = totalRoles == 0 ? 0 : role.Count * 100d / totalRoles;
+        var color = roleColors.TryGetValue(role.Label, out var c) ? c : "#64748b";
+        segments.Add($"{color} {offset:0.##}% {offset + pct:0.##}%");
+        offset += pct;
+    }
+    var donutGradient = segments.Count > 0 ? string.Join(", ", segments) : "rgba(148,163,184,.2) 0 100%";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Command centre</h1>
+        <p>Live platform metrics · @DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="ExportUsers" class="btn btn-ghost btn-sm">
+            <svg class="icon icon-sm"><use href="#i-download" /></svg> Export users
+        </a>
+        <a asp-action="Revenue" class="btn btn-primary btn-sm">
+            <svg class="icon icon-sm"><use href="#i-chart" /></svg> Revenue report
+        </a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <article class="kpi">
+        <div class="kpi-top">
+            <span class="kpi-label">Total revenue</span>
+            <span class="kpi-icon"><svg class="icon"><use href="#i-card" /></svg></span>
+        </div>
+        <div class="kpi-value" data-count="@((double)Model.TotalRevenue)" data-prefix="$">$0</div>
+        <div class="kpi-foot">
+            <span class="delta @(Model.RevenueGrowthPercent >= 0 ? "up" : "down")">
+                <svg class="icon"><use href="#i-arrow-@(Model.RevenueGrowthPercent >= 0 ? "up" : "down")" /></svg>
+                @(Model.RevenueGrowthPercent >= 0 ? "+" : "")@Model.RevenueGrowthPercent%
+            </span>
+            <span>vs last month</span>
+        </div>
+    </article>
+
+    <article class="kpi">
+        <div class="kpi-top">
+            <span class="kpi-label">Total users</span>
+            <span class="kpi-icon"><svg class="icon"><use href="#i-users" /></svg></span>
+        </div>
+        <div class="kpi-value" data-count="@Model.TotalUsers">0</div>
+        <div class="kpi-foot">
+            <span class="delta up">+@Model.NewUsersThisMonth</span>
+            <span>joined this month</span>
+        </div>
+    </article>
+
+    <article class="kpi">
+        <div class="kpi-top">
+            <span class="kpi-label">Open jobs</span>
+            <span class="kpi-icon"><svg class="icon"><use href="#i-briefcase" /></svg></span>
+        </div>
+        <div class="kpi-value" data-count="@Model.OpenJobs">0</div>
+        <div class="kpi-foot">
+            <span class="badge badge-amber">@Model.PendingApplications pending</span>
+            <span>applications</span>
+        </div>
+    </article>
+
+    <article class="kpi">
+        <div class="kpi-top">
+            <span class="kpi-label">Avg scan score</span>
+            <span class="kpi-icon"><svg class="icon"><use href="#i-scan" /></svg></span>
+        </div>
+        <div class="kpi-value" data-count="@Model.AverageHealthScore" data-decimals="1">0</div>
+        <div class="kpi-foot">
+            <span class="delta up">@Model.ScansThisMonth</span>
+            <span>scans this month</span>
+        </div>
+    </article>
+</div>
+
+<div class="grid mt-2" style="grid-template-columns:1.6fr 1fr;align-items:start">
+    <section class="card">
+        <div class="card-head">
+            <div>
+                <h3>Recurring revenue</h3>
+                <div class="sub">Last 8 months · paid invoices only</div>
+            </div>
+            <span class="badge @(Model.RevenueGrowthPercent >= 0 ? "badge-green" : "badge-red")">
+                @(Model.RevenueGrowthPercent >= 0 ? "Growing" : "Declining")
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="between" style="align-items:flex-end;margin-bottom:1rem">
+                <div>
+                    <div class="kpi-value">$@Model.RevenueThisMonth.ToString("N0")</div>
+                    <div class="small muted">this month</div>
+                </div>
+                <div class="text-right">
+                    <div class="small muted">peak month</div>
+                    <strong style="color:#fff">$@Model.RevenuePeak.ToString("N0")</strong>
+                </div>
+            </div>
+
+            <div class="chart">
+                @foreach (var point in Model.MonthlyRevenue)
+                {
+                    <div class="chart-bar">
+                        <div class="bar" style="height:@(point.HeightPercent)%">
+                            <span class="tip">$@point.Amount.ToString("N0") · @point.Count invoices</span>
+                        </div>
+                        <span class="lbl">@point.Label</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>Audience mix</h3>
+            <span class="badge badge-cyan">@Model.TotalUsers accounts</span>
+        </div>
+        <div class="card-body">
+            <div class="flex gap-2" style="align-items:center;margin-bottom:1.3rem">
+                <div class="donut" style="background:conic-gradient(@donutGradient)">
+                    <div class="donut-inner">
+                        <strong>@Model.TotalUsers</strong>
+                        <span>Accounts</span>
+                    </div>
+                </div>
+                <div class="legend">
+                    @foreach (var role in Model.RoleDistribution)
+                    {
+                        var color = roleColors.TryGetValue(role.Label, out var rc) ? rc : "#64748b";
+                        <div class="legend-row">
+                            <span class="swatch" style="background:@color"></span>
+                            <span>@role.Label</span>
+                            <span class="val">@role.Count</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="list-row" style="padding:0.5rem 0">
+                <div class="grow"><strong>Verified electricians</strong><span class="meta">of @Model.TotalElectricians total</span></div>
+                <span class="badge badge-green">@Model.TotalElectricians</span>
+            </div>
+            <div class="list-row" style="padding:0.5rem 0">
+                <div class="grow"><strong>Active subscriptions</strong><span class="meta">paying accounts</span></div>
+                <span class="badge badge-cyan">@Model.ActiveSubscriptions</span>
+            </div>
+            <div class="list-row" style="padding:0.5rem 0">
+                <div class="grow"><strong>Contact inbox</strong><span class="meta">unread enquiries</span></div>
+                <a asp-action="Messages" class="badge @(Model.UnreadMessages > 0 ? "badge-amber" : "badge-slate")">@Model.UnreadMessages</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="grid mt-2" style="grid-template-columns:1.35fr 1fr">
+    <section class="card">
+        <div class="card-head">
+            <div>
+                <h3>Newest accounts</h3>
+                <div class="sub">Latest registrations across all roles</div>
+            </div>
+            <a asp-action="Users" class="btn btn-ghost btn-sm">View all</a>
+        </div>
+        <div class="table-wrap" style="border:0;border-radius:0;background:transparent">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.RecentUsers)
+                    {
+                        <tr>
+                            <td>
+                                <div class="cell-person">
+                                    <span class="avatar avatar-sm">@user.Initials</span>
+                                    <div>
+                                        <span class="primary-cell">@user.FullName</span>
+                                        <span class="sub-cell">@user.Email</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-slate">@user.Role</span></td>
+                            <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="badge @(user.IsActive ? "badge-green" : "badge-red")">@(user.IsActive ? "Active" : "Suspended")</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>Recent activity</h3>
+            <span class="badge badge-slate">Audit log</span>
+        </div>
+        <div class="card-body">
+            <div class="timeline">
+                @foreach (var log in Model.RecentActivity)
+                {
+                    <div class="timeline-item">
+                        <strong>@log.Action</strong>
+                        <span>@(log.User?.FullName ?? "System") · @log.CreatedAt.ToString("MMM dd, HH:mm")</span>
+                        @if (!string.IsNullOrWhiteSpace(log.Details))
+                        {
+                            <div class="small muted">@log.Details</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="grid mt-2" style="grid-template-columns:1fr 1fr">
+    <section class="card">
+        <div class="card-head">
+            <div>
+                <h3>Latest AI scans</h3>
+                <div class="sub">Most recent inspection reports</div>
+            </div>
+            <a asp-action="AIScans" class="btn btn-ghost btn-sm">All scans</a>
+        </div>
+        <div class="card-body" style="padding-top:0.6rem">
+            @foreach (var scan in Model.RecentScans)
+            {
+                <div class="list-row">
+                    <span class="avatar avatar-sm @(scan.RiskLevel == RiskLevel.Low ? "green" : scan.RiskLevel == RiskLevel.Critical ? "" : "amber")">@scan.HealthScore</span>
+                    <div class="grow">
+                        <strong>@scan.Title</strong>
+                        <span class="meta">@scan.ScanType · @scan.CreatedAt.ToString("MMM dd")</span>
+                    </div>
+                    <a asp-controller="AIScan" asp-action="Result" asp-route-id="@scan.Id" class="badge @(scan.RiskLevel == RiskLevel.Low ? "badge-green" : scan.RiskLevel == RiskLevel.Moderate ? "badge-amber" : "badge-red")">@scan.RiskLevel</a>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>Operations snapshot</h3>
+            <span class="badge badge-slate">Today</span>
+        </div>
+        <div class="card-body">
+            <div class="list-row">
+                <div class="grow"><strong>Jobs posted</strong><span class="meta">all time</span></div>
+                <span class="amount">@Model.TotalJobs</span>
+            </div>
+            <div class="list-row">
+                <div class="grow"><strong>Companies hiring</strong><span class="meta">active accounts</span></div>
+                <span class="amount">@Model.TotalCompanies</span>
+            </div>
+            <div class="list-row">
+                <div class="grow"><strong>Pending applications</strong><span class="meta">awaiting review</span></div>
+                <a asp-action="Jobs" class="amount">@Model.PendingApplications</a>
+            </div>
+            <div class="list-row">
+                <div class="grow"><strong>Average health score</strong><span class="meta">across all reports</span></div>
+                <span class="amount">@Model.AverageHealthScore.ToString("0.0")</span>
+            </div>
+            <div class="progress mt-2"><span style="width:@(Math.Min(Model.AverageHealthScore, 100))%"></span></div>
+            <div class="small muted mt-1">Portfolio condition index</div>
+        </div>
+    </section>
+</div>

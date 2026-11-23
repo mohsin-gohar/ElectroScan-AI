@@ -1,0 +1,123 @@
+@model MessageCenterViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Messages";
+    ViewData["Subtitle"] = "Conversations with clients, companies and support";
+    var showingSent = Model.Tab == "sent";
+    var unread = Model.Inbox.Count(m => !m.IsRead);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Messages</h1>
+        <p>@Model.Inbox.Count received · @unread unread · @Model.Sent.Count sent</p>
+    </div>
+    <div class="page-actions">
+        <div class="tabs">
+            <a asp-action="Messages" asp-route-tab="inbox" class="tab @(showingSent ? "" : "active")">Inbox</a>
+            <a asp-action="Messages" asp-route-tab="sent" class="tab @(showingSent ? "active" : "")">Sent</a>
+        </div>
+    </div>
+</div>
+
+<div class="grid" style="grid-template-columns:1.5fr 1fr;align-items:start">
+    <section class="card">
+        <div class="card-head">
+            <h3>@(showingSent ? "Sent messages" : "Inbox")</h3>
+            <span class="badge badge-slate">@((showingSent ? Model.Sent : Model.Inbox).Count)</span>
+        </div>
+        <div class="card-body">
+            @{
+                var list = showingSent ? Model.Sent : Model.Inbox;
+            }
+
+            @if (list.Count == 0)
+            {
+                <div class="empty">
+                    <div class="empty-icon"><svg class="icon"><use href="#i-message" /></svg></div>
+                    <h3>Nothing here yet</h3>
+                    <p>@(showingSent ? "Messages you send will appear here." : "New messages will land in your inbox.")</p>
+                </div>
+            }
+            else
+            {
+                <div class="accordion">
+                    @foreach (var message in list)
+                    {
+                        var person = showingSent ? message.Receiver : message.Sender;
+                        <details>
+                            <summary>
+                                <span class="person" style="flex:1;min-width:0">
+                                    <span class="avatar avatar-sm">@(person?.Initials ?? "?")</span>
+                                    <span class="meta">
+                                        <strong>@(showingSent ? $"To {person?.FullName}" : person?.FullName ?? "Unknown")</strong>
+                                        <span class="small muted">@message.Subject</span>
+                                    </span>
+                                </span>
+                                <span class="flex gap-1" style="align-items:center">
+                                    @if (!message.IsRead && !showingSent)
+                                    {
+                                        <span class="badge badge-cyan">New</span>
+                                    }
+                                    <span class="small muted nowrap">@message.CreatedAt.ToString("MMM dd")</span>
+                                </span>
+                            </summary>
+                            @{
+                                var mailto = $"mailto:{person?.Email ?? "hello@electroscann.ai"}?subject=Re:%20{Uri.EscapeDataString(message.Subject)}";
+                            }
+                            <div class="acc-body">
+                                <p style="color:var(--text-soft);white-space:pre-line">@message.Body</p>
+                                <div class="flex gap-1 wrap">
+                                    <a href="@mailto" class="btn btn-ghost btn-sm">
+                                        <svg class="icon icon-sm"><use href="#i-mail" /></svg> Reply externally
+                                    </a>
+                                    @if (!message.IsRead && !showingSent)
+                                    {
+                                        <form asp-action="MarkRead" asp-route-id="@message.Id" method="post" style="display:inline">
+                                            <button type="submit" class="btn btn-ghost btn-sm">
+                                                <svg class="icon icon-sm"><use href="#i-check" /></svg> Mark as read
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </details>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>New message</h3>
+            <span class="badge badge-cyan">Secure</span>
+        </div>
+        <div class="card-body">
+            <form asp-action="Compose" method="post" data-loading="Sending…" novalidate>
+                <div class="form-field">
+                    <label for="receiverId">Recipient</label>
+                    <select id="receiverId" name="receiverId" class="select" required>
+                        <option value="">Choose a recipient…</option>
+                        @foreach (var recipient in Model.Recipients)
+                        {
+                            <option value="@recipient.Id">@recipient.FullName · @recipient.Role</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="subject">Subject</label>
+                    <input id="subject" name="subject" class="input" placeholder="What is this about?" required />
+                </div>
+                <div class="form-field">
+                    <label for="body">Message</label>
+                    <textarea id="body" name="body" class="textarea" placeholder="Write your message…" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg> Send message
+                </button>
+            </form>
+            <p class="small muted" style="margin:0.9rem 0 0">Messages stay inside the platform and are visible to the recipient only.</p>
+        </div>
+    </section>
+</div>

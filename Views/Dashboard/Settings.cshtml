@@ -1,0 +1,107 @@
+@model SettingsViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Settings";
+    ViewData["Subtitle"] = "Platform configuration and security posture";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Platform settings</h1>
+        <p>Environment, security and data controls for this deployment.</p>
+    </div>
+</div>
+
+<div class="grid grid-2" style="align-items:start">
+    <section class="card">
+        <div class="card-head">
+            <h3>System information</h3>
+            <span class="badge badge-cyan">@Model.Environment</span>
+        </div>
+        <div class="card-body">
+            <dl class="kv">
+                <dt>Application</dt>
+                <dd>ElectroScan AI</dd>
+                <dt>Version</dt>
+                <dd>@Model.Version</dd>
+                <dt>Environment</dt>
+                <dd>@Model.Environment</dd>
+                <dt>Database</dt>
+                <dd>@Model.DatabaseProvider</dd>
+                <dt>Accounts</dt>
+                <dd>@Model.TotalUsers</dd>
+                <dt>Runtime</dt>
+                <dd>ASP.NET Core 8 · .NET 8</dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>Security posture</h3>
+            <span class="badge badge-green">Hardened</span>
+        </div>
+        <div class="card-body">
+            <div class="list-row">
+                <span class="kpi-icon"><svg class="icon"><use href="#i-lock" /></svg></span>
+                <div class="grow"><strong>Password storage</strong><span class="meta">PBKDF2-SHA256 · 120,000 iterations · per-user salt</span></div>
+            </div>
+            <div class="list-row">
+                <span class="kpi-icon"><svg class="icon"><use href="#i-shield" /></svg></span>
+                <div class="grow"><strong>Session cookies</strong><span class="meta">HttpOnly · SameSite Lax · sliding expiry</span></div>
+            </div>
+            <div class="list-row">
+                <span class="kpi-icon"><svg class="icon"><use href="#i-users" /></svg></span>
+                <div class="grow"><strong>Authorization</strong><span class="meta">Role-based access with per-action policies</span></div>
+            </div>
+            <div class="list-row">
+                <span class="kpi-icon"><svg class="icon"><use href="#i-file" /></svg></span>
+                <div class="grow"><strong>Request protection</strong><span class="meta">Antiforgery tokens on every state-changing request</span></div>
+            </div>
+            <div class="list-row">
+                <span class="kpi-icon"><svg class="icon"><use href="#i-clock" /></svg></span>
+                <div class="grow"><strong>Audit trail</strong><span class="meta">Sign-ins, role changes, job and payment events</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>Data &amp; exports</h3>
+            <span class="badge badge-slate">Admin only</span>
+        </div>
+        <div class="card-body">
+            <p class="small muted">Download a CSV of every account with role, status and activity timestamps. Reports and payments are available from their respective pages.</p>
+            <div class="flex gap-1 wrap">
+                <a asp-action="ExportUsers" class="btn btn-ghost btn-sm">
+                    <svg class="icon icon-sm"><use href="#i-download" /></svg> Export user directory
+                </a>
+                <a asp-action="Revenue" class="btn btn-ghost btn-sm">
+                    <svg class="icon icon-sm"><use href="#i-chart" /></svg> Revenue report
+                </a>
+                <a asp-controller="AIScan" asp-action="MyScans" class="btn btn-ghost btn-sm">
+                    <svg class="icon icon-sm"><use href="#i-scan" /></svg> My scan reports
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>Support &amp; escalation</h3>
+            <span class="badge badge-amber">24h response</span>
+        </div>
+        <div class="card-body">
+            <p class="small muted">For deployment issues, data corrections or security reports, contact the platform team directly.</p>
+            <dl class="kv">
+                <dt>Email</dt>
+                <dd>hello@electroscann.ai</dd>
+                <dt>Phone</dt>
+                <dd>+92 42 3577 1234</dd>
+                <dt>Hours</dt>
+                <dd>Mon–Sat · 09:00–18:00 PKT</dd>
+            </dl>
+            <a href="mailto:hello@electroscann.ai" class="btn btn-primary btn-sm mt-2">Contact support</a>
+        </div>
+    </section>
+</div>

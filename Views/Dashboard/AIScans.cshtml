@@ -1,0 +1,90 @@
+@model List<AIScan>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "AI scans";
+    ViewData["Subtitle"] = "Inspection reports and risk distribution";
+    double averageScore = ViewBag.AverageScore ?? 0d;
+    int critical = ViewBag.Critical ?? 0;
+    int highRisk = ViewBag.HighRisk ?? 0;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Inspection reports</h1>
+        <p>@Model.Count most recent reports · average score @averageScore.ToString("0.0") / 100</p>
+    </div>
+    <div class="page-actions">
+        <a asp-controller="AIScan" asp-action="Index" class="btn btn-primary btn-sm">
+            <svg class="icon icon-sm"><use href="#i-plus" /></svg> New scan
+        </a>
+    </div>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.2rem">
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Average score</span><span class="kpi-icon"><svg class="icon"><use href="#i-scan" /></svg></span></div>
+        <div class="kpi-value">@averageScore.ToString("0.0")</div>
+        <div class="kpi-foot"><span>portfolio condition</span></div>
+    </article>
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Critical findings</span><span class="kpi-icon"><svg class="icon"><use href="#i-alert" /></svg></span></div>
+        <div class="kpi-value">@critical</div>
+        <div class="kpi-foot"><span>require immediate action</span></div>
+    </article>
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">High risk</span><span class="kpi-icon"><svg class="icon"><use href="#i-shield" /></svg></span></div>
+        <div class="kpi-value">@highRisk</div>
+        <div class="kpi-foot"><span>schedule remediation</span></div>
+    </article>
+</div>
+
+<div class="card" style="padding:0.85rem 1rem;margin-bottom:1rem">
+    <input type="search" class="input" placeholder="Filter reports by title, owner or type…" data-table-filter="#scansTable" aria-label="Filter scans" />
+</div>
+
+<div class="table-wrap">
+    <table class="data" id="scansTable">
+        <thead>
+            <tr>
+                <th>Report</th>
+                <th>Owner</th>
+                <th>Type</th>
+                <th>Score</th>
+                <th>Risk</th>
+                <th>Findings</th>
+                <th>Created</th>
+                <th style="text-align:right">Open</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var scan in Model)
+            {
+                <tr>
+                    <td><span class="primary-cell">@scan.Title</span></td>
+                    <td>@(scan.User?.FullName ?? "Guest")</td>
+                    <td><span class="badge badge-slate">@scan.ScanType</span></td>
+                    <td>
+                        <div class="flex gap-1" style="align-items:center">
+                            <strong style="color:#fff;min-width:26px">@scan.HealthScore</strong>
+                            <div class="progress" style="width:64px">
+                                <span style="width:@(scan.HealthScore)%"></span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge @(scan.RiskLevel == RiskLevel.Low ? "badge-green" : scan.RiskLevel == RiskLevel.Moderate ? "badge-amber" : "badge-red")">@scan.RiskLevel</span>
+                    </td>
+                    <td>@scan.Results.Count</td>
+                    <td class="nowrap">@scan.CreatedAt.ToString("MMM dd, yyyy")</td>
+                    <td>
+                        <div class="row-actions">
+                            <a asp-controller="AIScan" asp-action="Result" asp-route-id="@scan.Id" class="icon-btn" aria-label="Open report" title="Open report">
+                                <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

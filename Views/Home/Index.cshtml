@@ -1,0 +1,311 @@
+@{
+    ViewData["Title"] = "AI-powered electrical intelligence";
+    var featuredJobs = ViewBag.FeaturedJobs as List<Job> ?? new List<Job>();
+    var topElectricians = ViewBag.TopElectricians as List<Electrician> ?? new List<Electrician>();
+    var verified = (int)ViewBag.VerifiedElectricians;
+    var openJobs = (int)ViewBag.OpenJobs;
+    var scans = (int)ViewBag.CompletedScans;
+    var companies = (int)ViewBag.Companies;
+}
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy reveal">
+            <span class="eyebrow"><span class="pulse"></span> AI-powered electrical intelligence</span>
+            <h1>Electrical work,<br /><span class="gradient-text">engineered with intelligence.</span></h1>
+            <p class="hero-sub">
+                Inspect panels in minutes, quantify risk with evidence, and connect with verified
+                electricians and serious clients — all in one precision-built platform.
+            </p>
+            <div class="hero-actions">
+                <a asp-controller="AIScan" asp-action="Index" class="btn btn-primary">
+                    <svg class="icon"><use href="#i-sparkles" /></svg> Run a free AI scan
+                </a>
+                <a asp-controller="Jobs" asp-action="Index" class="btn btn-ghost">
+                    Explore the marketplace <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg>
+                </a>
+            </div>
+            <div class="hero-meta">
+                <div><strong data-count="98.6" data-decimals="1" data-suffix="%">0%</strong><span>Fault detection accuracy</span></div>
+                <div><strong data-count="3.4" data-decimals="1" data-suffix=" min">0 min</strong><span>Average report time</span></div>
+                <div><strong data-count="42" data-suffix="+">0+</strong><span>Cities covered</span></div>
+            </div>
+        </div>
+
+        <div class="hero-visual reveal">
+            <div class="hero-frame">
+                <img src="~/img/hero-panel.jpg" alt="Industrial electrical panel with AI diagnostic overlay" />
+                <div class="scan-line"></div>
+            </div>
+            <div class="float-card one">
+                <span class="fc-icon"><svg class="icon"><use href="#i-shield" /></svg></span>
+                <div>
+                    <strong>Health score 92 / 100</strong>
+                    <span>Low risk · IEC aligned</span>
+                </div>
+            </div>
+            <div class="float-card two">
+                <span class="fc-icon"><svg class="icon"><use href="#i-alert" /></svg></span>
+                <div>
+                    <strong>3 findings detected</strong>
+                    <span>1 critical · 2 advisory</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="stats-strip reveal">
+            <div class="stat-block">
+                <strong data-count="@verified" data-suffix="+">0</strong>
+                <span>Verified electricians</span>
+            </div>
+            <div class="stat-block">
+                <strong data-count="@openJobs" data-suffix="+">0</strong>
+                <span>Open jobs right now</span>
+            </div>
+            <div class="stat-block">
+                <strong data-count="@scans" data-suffix="+">0</strong>
+                <span>AI inspection reports</span>
+            </div>
+            <div class="stat-block">
+                <strong data-count="@companies" data-suffix="+">0</strong>
+                <span>Companies hiring</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <div class="section-tag">The platform</div>
+            <h2 class="section-title">One operating system for electrical work</h2>
+            <p class="section-sub">Everything a modern electrical business needs — inspection, compliance, hiring and payments — without the spreadsheet sprawl.</p>
+        </div>
+
+        <div class="grid grid-3">
+            <article class="card feature-card reveal">
+                <div class="icon-box"><svg class="icon"><use href="#i-scan" /></svg></div>
+                <h3>AI panel diagnostics</h3>
+                <p>Upload readings or site images and receive a scored inspection with severity-ranked findings and remediation steps.</p>
+                <a asp-controller="AIScan" asp-action="Index" class="feature-link">Run a scan <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+            </article>
+
+            <article class="card feature-card reveal">
+                <div class="icon-box green"><svg class="icon"><use href="#i-shield" /></svg></div>
+                <h3>Verified talent network</h3>
+                <p>Every electrician profile carries certification checks, ratings and a delivery history you can actually audit.</p>
+                <a asp-controller="Jobs" asp-action="Index" class="feature-link">Browse talent <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+            </article>
+
+            <article class="card feature-card reveal">
+                <div class="icon-box amber"><svg class="icon"><use href="#i-briefcase" /></svg></div>
+                <h3>Job marketplace</h3>
+                <p>Post scoped work, compare proposals side by side and award with a click. Applications stay in one pipeline.</p>
+                <a asp-controller="Jobs" asp-action="Index" class="feature-link">See open jobs <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+            </article>
+
+            <article class="card feature-card reveal">
+                <div class="icon-box"><svg class="icon"><use href="#i-calculator" /></svg></div>
+                <h3>Cable &amp; load calculator</h3>
+                <p>Size conductors, check voltage drop and pick protective devices using standard tables — in seconds.</p>
+                <a asp-controller="Calculator" asp-action="Index" class="feature-link">Open calculator <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+            </article>
+
+            <article class="card feature-card reveal">
+                <div class="icon-box green"><svg class="icon"><use href="#i-file" /></svg></div>
+                <h3>Compliance-ready reports</h3>
+                <p>Every scan produces a clean, printable record with findings, severity and recommended actions.</p>
+                <a asp-controller="AIScan" asp-action="MyScans" class="feature-link">View reports <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+            </article>
+
+            <article class="card feature-card reveal">
+                <div class="icon-box amber"><svg class="icon"><use href="#i-card" /></svg></div>
+                <h3>Subscriptions &amp; payments</h3>
+                <p>Plan management, invoices and payment history built in — no separate billing stack to reconcile.</p>
+                <a asp-controller="Home" asp-action="Pricing" class="feature-link">See pricing <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container split-hero">
+        <div class="reveal">
+            <div class="section-tag">AI inspection engine</div>
+            <h2 class="section-title">Evidence, not guesswork.</h2>
+            <p class="section-sub">
+                The engine weighs voltage deviation, insulation resistance, load headroom, panel age and
+                reported symptoms to produce a defensible risk score — with the reasoning attached.
+            </p>
+
+            <div class="auth-points" style="margin-top:1.6rem">
+                <div class="auth-point"><svg class="icon"><use href="#i-check" /></svg> Severity-ranked findings with a clear remediation step for each</div>
+                <div class="auth-point"><svg class="icon"><use href="#i-check" /></svg> Printable report you can hand to a client or inspector</div>
+                <div class="auth-point"><svg class="icon"><use href="#i-check" /></svg> History stored per account so you can track degradation over time</div>
+            </div>
+
+            <div class="hero-actions" style="margin-top:1.8rem">
+                <a asp-controller="AIScan" asp-action="Index" class="btn btn-primary">Inspect a panel now</a>
+                <a asp-controller="Home" asp-action="Services" class="btn btn-ghost">How it works</a>
+            </div>
+        </div>
+
+        <div class="card card-pad reveal">
+            <div class="between" style="margin-bottom:1.2rem">
+                <div>
+                    <div class="small muted">Live sample report</div>
+                    <h3 style="margin:0.15rem 0 0;font-size:1rem">Main distribution board — Block A</h3>
+                </div>
+                <span class="badge badge-green">Low risk</span>
+            </div>
+
+            <div class="flex gap-2" style="align-items:center;margin-bottom:1.3rem">
+                <div class="score-ring" style="--score:92;--ring:#34d399;width:120px;height:120px">
+                    <div class="inner"><strong>92</strong><span>Health</span></div>
+                </div>
+                <div style="flex:1">
+                    <div class="list-row" style="padding:0.35rem 0">
+                        <div class="grow"><strong>Insulation resistance</strong><span class="meta">48.2 MΩ · healthy</span></div>
+                        <span class="badge badge-green">Pass</span>
+                    </div>
+                    <div class="list-row" style="padding:0.35rem 0">
+                        <div class="grow"><strong>Load balance</strong><span class="meta">6% deviation</span></div>
+                        <span class="badge badge-green">Pass</span>
+                    </div>
+                    <div class="list-row" style="padding:0.35rem 0">
+                        <div class="grow"><strong>Termination torque</strong><span class="meta">1 advisory</span></div>
+                        <span class="badge badge-amber">Review</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info" style="margin:0">
+                <svg class="icon"><use href="#i-info" /></svg>
+                <span>Advisory: re-torque the L2 neutral lug at the next service window. No immediate action required.</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head center reveal">
+            <div class="section-tag">How it works</div>
+            <h2 class="section-title">From inspection to invoice in three steps</h2>
+            <p class="section-sub">No new tooling to learn. Start with what you already have on site.</p>
+        </div>
+
+        <div class="steps">
+            <article class="card step reveal">
+                <div class="step-num">01</div>
+                <h3>Capture the readings</h3>
+                <p>Enter voltage, current, insulation resistance and load — or attach site photos. The form takes under a minute.</p>
+            </article>
+            <article class="card step reveal">
+                <div class="step-num">02</div>
+                <h3>Get a scored report</h3>
+                <p>Receive a 0–100 health score, risk band and prioritised findings with recommended corrective actions.</p>
+            </article>
+            <article class="card step reveal">
+                <div class="step-num">03</div>
+                <h3>Act and track</h3>
+                <p>Assign the work, hire a verified electrician, and keep every report in your account for the next inspection.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="between reveal" style="margin-bottom:1.5rem">
+            <div>
+                <div class="section-tag">Marketplace</div>
+                <h2 class="section-title" style="margin-bottom:0.3rem">Open work right now</h2>
+                <p class="section-sub">Scoped jobs from verified companies, updated daily.</p>
+            </div>
+            <a asp-controller="Jobs" asp-action="Index" class="btn btn-ghost">View all jobs <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+        </div>
+
+        <div class="grid grid-3">
+            @foreach (var job in featuredJobs)
+            {
+                <partial name="_JobCard" model="job" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="between reveal" style="margin-bottom:1.5rem">
+            <div>
+                <div class="section-tag">Talent</div>
+                <h2 class="section-title" style="margin-bottom:0.3rem">Electricians worth hiring</h2>
+                <p class="section-sub">Certification checked. Rated by the clients who hired them.</p>
+            </div>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-ghost">Join the network <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+        </div>
+
+        <div class="grid grid-3">
+            @foreach (var electrician in topElectricians)
+            {
+                <partial name="_TalentCard" model="electrician" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head center reveal">
+            <div class="section-tag">Trusted on site</div>
+            <h2 class="section-title">Teams that stopped guessing</h2>
+        </div>
+
+        <div class="grid grid-3">
+            <article class="card card-pad reveal">
+                <div class="stars" style="font-size:1rem">★★★★★</div>
+                <p style="margin:0.8rem 0 1.2rem;color:var(--text-soft)">“We cut panel audit time from a full day to under an hour. The report is what we hand the client — it closes the job.”</p>
+                <div class="person">
+                    <span class="avatar avatar-sm">AR</span>
+                    <div class="meta"><strong>Ahmed Raza</strong><span>Facilities lead, Northline</span></div>
+                </div>
+            </article>
+            <article class="card card-pad reveal">
+                <div class="stars" style="font-size:1rem">★★★★★</div>
+                <p style="margin:0.8rem 0 1.2rem;color:var(--text-soft)">“The marketplace gave us three qualified electricians in a day. Proposals were comparable instead of a pile of WhatsApp messages.”</p>
+                <div class="person">
+                    <span class="avatar avatar-sm green">MJ</span>
+                    <div class="meta"><strong>Maria Javed</strong><span>Operations, GridWorks</span></div>
+                </div>
+            </article>
+            <article class="card card-pad reveal">
+                <div class="stars" style="font-size:1rem">★★★★★</div>
+                <p style="margin:0.8rem 0 1.2rem;color:var(--text-soft)">“The insulation test flagged a circuit two other electricians missed. That alone paid for the subscription.”</p>
+                <div class="person">
+                    <span class="avatar avatar-sm amber">HS</span>
+                    <div class="meta"><strong>Hira Shah</strong><span>Homeowner, Lahore</span></div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="cta-band reveal">
+            <svg class="bg-mark"><use href="#i-bolt" /></svg>
+            <span class="eyebrow"><span class="pulse"></span> Start free — no card required</span>
+            <h2>Put your next inspection on record.</h2>
+            <p>Create an account, run a scan and see the report in under five minutes. Upgrade only when your team needs more seats.</p>
+            <div class="actions">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary">Create free account <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+                <a asp-controller="Home" asp-action="Pricing" class="btn btn-ghost">Compare plans</a>
+            </div>
+        </div>
+    </div>
+</section>

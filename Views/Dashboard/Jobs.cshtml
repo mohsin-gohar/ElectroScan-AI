@@ -1,0 +1,56 @@
+@model List<Job>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Jobs";
+    ViewData["Subtitle"] = "Marketplace supply and demand";
+    var open = Model.Count(j => j.Status == JobStatus.Open);
+    var totalBudget = Model.Sum(j => j.Budget);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Job marketplace</h1>
+        <p>@Model.Count jobs · @open open · $@totalBudget.ToString("N0") total budget</p>
+    </div>
+</div>
+
+<div class="card" style="padding:0.85rem 1rem;margin-bottom:1rem">
+    <input type="search" class="input" placeholder="Filter by title, company, category or location…" data-table-filter="#jobsTable" aria-label="Filter jobs" />
+</div>
+
+<div class="table-wrap">
+    <table class="data" id="jobsTable">
+        <thead>
+            <tr>
+                <th>Job</th>
+                <th>Company</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Budget</th>
+                <th>Applications</th>
+                <th>Status</th>
+                <th>Posted</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var job in Model)
+            {
+                <tr>
+                    <td>
+                        <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="primary-cell">@job.Title</a>
+                        <span class="sub-cell">@job.JobType · @job.Urgency priority</span>
+                    </td>
+                    <td>@(job.Company?.CompanyName ?? "—")</td>
+                    <td><span class="badge badge-slate">@job.Category</span></td>
+                    <td>@job.Location</td>
+                    <td class="nowrap">$@job.Budget.ToString("N0")</td>
+                    <td>@job.JobApplications.Count</td>
+                    <td>
+                        <span class="badge @(job.Status == JobStatus.Open ? "badge-green" : job.Status == JobStatus.InProgress ? "badge-cyan" : job.Status == JobStatus.Closed ? "badge-slate" : "badge-red")">@job.StatusLabel</span>
+                    </td>
+                    <td class="nowrap">@job.CreatedAt.ToString("MMM dd, yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

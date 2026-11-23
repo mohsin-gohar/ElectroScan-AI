@@ -1,0 +1,28 @@
+@model Electrician
+
+<article class="card card-hover talent-card">
+    <span class="avatar avatar-lg">@(Model.User?.Initials ?? "?")</span>
+    <h3>@(Model.User?.FullName ?? "Electrician")</h3>
+    <div class="spec">@Model.Specialty</div>
+
+    <div class="stars">
+        ★★★★★
+        <span class="muted small">@Model.Rating.ToString("0.0") (@Model.TotalReviews)</span>
+    </div>
+
+    <div class="talent-stats">
+        <div><strong>@Model.ExperienceYears</strong> yrs</div>
+        <div><strong>$@Model.HourlyRate.ToString("0")</strong>/hr</div>
+        <div><strong>@Model.TotalJobsCompleted</strong> jobs</div>
+    </div>
+
+    <div class="pill-row" style="justify-content:center">
+        <span class="badge @(Model.IsVerified ? "badge-green" : "badge-slate")">
+            @(Model.IsVerified ? "Verified" : "Pending review")
+        </span>
+        @if (!string.IsNullOrWhiteSpace(Model.City))
+        {
+            <span class="badge badge-slate">@Model.City</span>
+        }
+    </div>
+</article>

@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Pricing";
+}
+
+<section class="hero" style="padding:3.6rem 0 1.4rem">
+    <div class="container">
+        <div class="section-head center reveal" style="margin-bottom:0">
+            <span class="eyebrow"><span class="pulse"></span> Simple, transparent pricing</span>
+            <h1 style="font-size:clamp(2.1rem,4vw,3.2rem)">Plans that scale with <span class="gradient-text">the work.</span></h1>
+            <p class="section-sub">Start free. Upgrade when your team needs more seats, reports or multi-site reporting. Annual billing saves 20%.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="price-grid">
+            <article class="card price-card reveal">
+                <h3>Starter</h3>
+                <p class="price-desc">For independent electricians building a documented track record.</p>
+                <div class="price-amount"><strong>$49</strong><span>/ month</span></div>
+                <ul class="price-list">
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> 10 AI inspections per month</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Printable compliance reports</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Wire &amp; load calculator</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> 1 user seat</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Email support</li>
+                </ul>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-ghost btn-block">Start free</a>
+            </article>
+
+            <article class="card price-card featured reveal">
+                <div class="between" style="margin-bottom:0.4rem">
+                    <h3>Professional</h3>
+                    <span class="badge badge-cyan">Most popular</span>
+                </div>
+                <p class="price-desc">For growing teams that hire and deliver every week.</p>
+                <div class="price-amount"><strong>$149</strong><span>/ month</span></div>
+                <ul class="price-list">
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Unlimited AI inspections</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Job posting &amp; proposal pipeline</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Verified talent directory</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> 5 user seats</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Priority support</li>
+                </ul>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-block">Start 14-day trial</a>
+            </article>
+
+            <article class="card price-card reveal">
+                <h3>Business</h3>
+                <p class="price-desc">For contractors and facilities teams running multiple sites.</p>
+                <div class="price-amount"><strong>$399</strong><span>/ month</span></div>
+                <ul class="price-list">
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Everything in Professional</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Multi-site portfolio dashboard</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Team roles &amp; audit trail</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> 20 user seats</li>
+                    <li><svg class="icon icon-sm"><use href="#i-check" /></svg> Dedicated success manager</li>
+                </ul>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-ghost btn-block">Talk to sales</a>
+            </article>
+        </div>
+
+        <div class="card card-pad reveal" style="margin-top:1.2rem">
+            <div class="between wrap">
+                <div>
+                    <h3 style="margin-bottom:0.2rem;font-size:1.05rem">Enterprise</h3>
+                    <p class="small muted" style="margin:0">Unlimited seats, SSO, custom SLAs, API access and a private deployment option.</p>
+                </div>
+                <a asp-controller="Home" asp-action="Contact" class="btn btn-ghost">Request a quote <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head center reveal">
+            <h2 class="section-title">What every plan includes</h2>
+            <p class="section-sub">No hidden add-ons for the essentials.</p>
+        </div>
+        <div class="grid grid-3">
+            <div class="card card-pad reveal">
+                <div class="icon-box"><svg class="icon"><use href="#i-lock" /></svg></div>
+                <h3 style="font-size:1rem">Secure by default</h3>
+                <p class="small muted" style="margin:0">Hashed credentials, role-based access and an activity log for every change.</p>
+            </div>
+            <div class="card card-pad reveal">
+                <div class="icon-box green"><svg class="icon"><use href="#i-download" /></svg></div>
+                <h3 style="font-size:1rem">Your data, exportable</h3>
+                <p class="small muted" style="margin:0">Export users, reports and payment history whenever you need it.</p>
+            </div>
+            <div class="card card-pad reveal">
+                <div class="icon-box amber"><svg class="icon"><use href="#i-clock" /></svg></div>
+                <h3 style="font-size:1rem">No lock-in</h3>
+                <p class="small muted" style="margin:0">Monthly billing, cancel any time. Annual plans save 20%.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="cta-band reveal">
+            <span class="eyebrow"><span class="pulse"></span> 14-day trial</span>
+            <h2>Try Professional free for 14 days.</h2>
+            <p>Full access to inspections, the marketplace and reporting. No card required to start.</p>
+            <div class="actions">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary">Create free account</a>
+                <a asp-controller="Home" asp-action="Contact" class="btn btn-ghost">Ask a question</a>
+            </div>
+        </div>
+    </div>
+</section>

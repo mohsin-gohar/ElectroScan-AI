@@ -1,0 +1,61 @@
+@model List<Company>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Companies";
+    ViewData["Subtitle"] = "Client organisations and their hiring activity";
+    var verified = Model.Count(c => c.IsVerified);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Company accounts</h1>
+        <p>@Model.Count organisations · @verified verified · @Model.Sum(c => c.Jobs.Count) jobs posted</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Jobs" class="btn btn-ghost btn-sm">
+            <svg class="icon icon-sm"><use href="#i-briefcase" /></svg> View jobs
+        </a>
+    </div>
+</div>
+
+<div class="card" style="padding:0.85rem 1rem;margin-bottom:1rem">
+    <input type="search" class="input" placeholder="Filter companies by name, industry or city…" data-table-filter="#companiesTable" aria-label="Filter companies" />
+</div>
+
+<div class="table-wrap">
+    <table class="data" id="companiesTable">
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Industry</th>
+                <th>City</th>
+                <th>Registration</th>
+                <th>Jobs</th>
+                <th>Verification</th>
+                <th>Joined</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var company in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="cell-person">
+                            <span class="avatar avatar-sm amber">@(company.CompanyName.Length > 1 ? company.CompanyName.Substring(0, 2).ToUpperInvariant() : company.CompanyName)</span>
+                            <div>
+                                <span class="primary-cell">@company.CompanyName</span>
+                                <span class="sub-cell">@(company.User?.Email ?? "")</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>@(string.IsNullOrWhiteSpace(company.Industry) ? "—" : company.Industry)</td>
+                    <td>@(string.IsNullOrWhiteSpace(company.City) ? "—" : company.City)</td>
+                    <td class="mono">@(string.IsNullOrWhiteSpace(company.RegistrationNumber) ? "—" : company.RegistrationNumber)</td>
+                    <td>@company.Jobs.Count</td>
+                    <td><span class="badge @(company.IsVerified ? "badge-green" : "badge-slate")">@(company.IsVerified ? "Verified" : "Pending")</span></td>
+                    <td class="nowrap">@company.CreatedAt.ToString("MMM dd, yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

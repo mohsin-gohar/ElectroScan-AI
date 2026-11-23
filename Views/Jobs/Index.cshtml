@@ -1,0 +1,96 @@
+@model JobIndexViewModel
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    Layout = isAuthenticated ? "_DashboardLayout" : "_Layout";
+    ViewData["Title"] = "Job marketplace";
+    ViewData["Subtitle"] = "Open work from verified companies";
+}
+
+@if (!isAuthenticated)
+{
+    <section class="hero" style="padding:3.4rem 0 1rem">
+        <div class="container">
+            <div class="section-head reveal" style="margin-bottom:0">
+                <span class="eyebrow"><span class="pulse"></span> Marketplace</span>
+                <h1 style="font-size:clamp(2.1rem,4vw,3.2rem)">Serious work. <span class="gradient-text">Verified clients.</span></h1>
+                <p class="section-sub">Every listing is posted by a registered company with a scoped budget and a real deadline.</p>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section-tight">
+    <div class="container">
+        @if (isAuthenticated)
+        {
+            <div class="page-head">
+                <div>
+                    <h1>Job marketplace</h1>
+                    <p>@Model.TotalOpen open roles · @Model.CompanyCount companies hiring</p>
+                </div>
+            </div>
+        }
+
+        <div class="stats-strip reveal" style="margin-bottom:1.6rem">
+            <div class="stat-block">
+                <strong data-count="@Model.TotalOpen">0</strong>
+                <span>Open roles</span>
+            </div>
+            <div class="stat-block">
+                <strong data-count="@((double)Model.AverageBudget)" data-prefix="$">$0</strong>
+                <span>Average budget</span>
+            </div>
+            <div class="stat-block">
+                <strong data-count="@Model.CompanyCount">0</strong>
+                <span>Hiring companies</span>
+            </div>
+            <div class="stat-block">
+                <strong>@Model.Categories.Count</strong>
+                <span>Categories</span>
+            </div>
+        </div>
+
+        <form method="get" asp-action="Index" class="filter-bar">
+            <div style="flex:1;min-width:240px">
+                <input type="search" name="q" value="@Model.Search" class="input" placeholder="Search by title, location or company…" aria-label="Search jobs" />
+            </div>
+            <select name="category" class="select" aria-label="Filter by category">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category" selected="@(Model.Category == category)">@category</option>
+                }
+            </select>
+            <select name="type" class="select" aria-label="Filter by engagement">
+                <option value="">All engagements</option>
+                <option value="Contract" selected="@(Model.Type == "Contract")">Contract</option>
+                <option value="Full-time" selected="@(Model.Type == "Full-time")">Full-time</option>
+                <option value="Consulting" selected="@(Model.Type == "Consulting")">Consulting</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Category) || !string.IsNullOrWhiteSpace(Model.Type))
+            {
+                <a asp-action="Index" class="btn btn-ghost btn-sm">Reset</a>
+            }
+        </form>
+
+        @if (Model.Jobs.Count == 0)
+        {
+            <div class="card card-pad empty">
+                <div class="empty-icon"><svg class="icon"><use href="#i-search" /></svg></div>
+                <h3>No jobs match those filters</h3>
+                <p>Try a broader search or clear the filters.</p>
+                <a asp-action="Index" class="btn btn-ghost btn-sm">Clear filters</a>
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-3">
+                @foreach (var job in Model.Jobs)
+                {
+                    <partial name="_JobCard" model="job" />
+                }
+            </div>
+        }
+    </div>
+</section>

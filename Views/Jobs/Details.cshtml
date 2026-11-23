@@ -1,0 +1,179 @@
+@model Job
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    Layout = isAuthenticated ? "_DashboardLayout" : "_Layout";
+    ViewData["Title"] = Model.Title;
+    ViewData["Subtitle"] = $"{Model.Company?.CompanyName} · {Model.Location}";
+    var hasApplied = ViewBag.HasApplied as bool? ?? false;
+    var related = ViewBag.RelatedJobs as List<Job> ?? new List<Job>();
+    var companyInitials = Model.Company?.CompanyName is { Length: > 1 } name ? name.Substring(0, 2).ToUpperInvariant() : "CO";
+}
+
+<section class="section-tight">
+    <div class="container">
+        <div class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span class="sep">/</span>
+            <a asp-controller="Jobs" asp-action="Index">Jobs</a>
+            <span class="sep">/</span>
+            <span>@Model.Title</span>
+        </div>
+
+        <div class="page-head" style="margin-bottom:1.2rem">
+            <div>
+                <h1>@Model.Title</h1>
+                <p>@(Model.Company?.CompanyName ?? "Company") · @Model.Location · posted @Model.CreatedAt.ToString("MMM dd, yyyy")</p>
+                <div class="pill-row" style="margin-top:0.7rem">
+                    <span class="badge @(Model.Status == JobStatus.Open ? "badge-green" : Model.Status == JobStatus.InProgress ? "badge-cyan" : "badge-slate")">@Model.StatusLabel</span>
+                    <span class="badge badge-slate">@Model.Category</span>
+                    <span class="badge badge-slate">@Model.JobType</span>
+                    <span class="badge badge-amber">@Model.Urgency priority</span>
+                </div>
+            </div>
+            <div class="page-actions">
+                <a asp-controller="Jobs" asp-action="Index" class="btn btn-ghost btn-sm">Back to jobs</a>
+            </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns:1.55fr 1fr;align-items:start">
+            <div class="grid" style="gap:1rem">
+                <section class="card card-pad">
+                    <h3 style="font-size:1.05rem">Scope of work</h3>
+                    <p style="color:var(--text-soft);white-space:pre-line">@Model.Description</p>
+
+                    <div class="divider"></div>
+
+                    <h4 style="font-size:0.92rem">What the client expects</h4>
+                    <div class="auth-points" style="margin-top:0.8rem">
+                        <div class="auth-point"><svg class="icon"><use href="#i-check" /></svg> Site survey and load calculation before materials are ordered</div>
+                        <div class="auth-point"><svg class="icon"><use href="#i-check" /></svg> Installation to local wiring regulations and the stated standard</div>
+                        <div class="auth-point"><svg class="icon"><use href="#i-check" /></svg> Testing, commissioning and a signed handover report</div>
+                        <div class="auth-point"><svg class="icon"><use href="#i-check" /></svg> Daily progress updates for the duration of the work</div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-head">
+                        <div>
+                            <h3>@(User.IsInRole("Electrician") ? "Apply for this job" : "Interested in this job?")</h3>
+                            <div class="sub">One proposal per electrician</div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        @if (hasApplied)
+                        {
+                            <div class="alert alert-success" style="margin:0">
+                                <svg class="icon"><use href="#i-check" /></svg>
+                                <span>Your application is in. The company can review your profile and respond from their workspace.</span>
+                            </div>
+                        }
+                        else if (User.IsInRole("Electrician"))
+                        {
+                            if (Model.Status != JobStatus.Open)
+                            {
+                                <div class="alert alert-info" style="margin:0">
+                                    <svg class="icon"><use href="#i-info" /></svg>
+                                    <span>This job is no longer accepting applications.</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-action="Apply" asp-route-id="@Model.Id" method="post" data-loading="Sending proposal…" novalidate>
+                                    <div class="form-field">
+                                        <label for="proposedRate">Your proposed rate (USD)</label>
+                                        <input id="proposedRate" name="proposedRate" class="input" type="number" step="50" min="1" value="@((int)Model.Budget)" />
+                                        <div class="hint">Client budget: $@Model.Budget.ToString("N0")</div>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="coverLetter">Cover note</label>
+                                        <textarea id="coverLetter" name="coverLetter" class="textarea" placeholder="Why you are a good fit, relevant experience and availability."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg> Send application
+                                    </button>
+                                </form>
+                            }
+                        }
+                        else if (isAuthenticated)
+                        {
+                            <div class="alert alert-info" style="margin:0">
+                                <svg class="icon"><use href="#i-info" /></svg>
+                                <span>Only electrician accounts can apply. Companies can post jobs and clients can request inspections.</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="small muted">Sign in as an electrician to send a proposal, or create a free account in under a minute.</p>
+                            <div class="flex gap-1 wrap">
+                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Jobs", new { id = Model.Id })" class="btn btn-primary btn-sm">Sign in to apply</a>
+                                <a asp-controller="Account" asp-action="Register" class="btn btn-ghost btn-sm">Create account</a>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <aside class="grid" style="gap:1rem">
+                <section class="card card-pad">
+                    <div class="small muted">Budget</div>
+                    <div class="kpi-value">$@Model.Budget.ToString("N0")</div>
+                    <div class="divider"></div>
+                    <dl class="kv">
+                        <dt>Deadline</dt>
+                        <dd>@(Model.Deadline?.ToString("MMM dd, yyyy") ?? "Flexible")</dd>
+                        <dt>Applicants</dt>
+                        <dd>@Model.JobApplications.Count</dd>
+                        <dt>Engagement</dt>
+                        <dd>@Model.JobType</dd>
+                        <dt>Location</dt>
+                        <dd>@Model.Location</dd>
+                    </dl>
+                </section>
+
+                <section class="card card-pad">
+                    <div class="flex gap-2" style="align-items:center;margin-bottom:0.9rem">
+                        <span class="avatar">@companyInitials</span>
+                        <div>
+                            <strong style="color:#fff">@(Model.Company?.CompanyName ?? "Company")</strong>
+                            <div class="small muted">@(Model.Company?.Industry ?? "Electrical contracting")</div>
+                        </div>
+                    </div>
+                    <div class="pill-row" style="margin-bottom:0.8rem">
+                        <span class="badge @(Model.Company?.IsVerified == true ? "badge-green" : "badge-slate")">
+                            @(Model.Company?.IsVerified == true ? "Verified company" : "Verification pending")
+                        </span>
+                        @if (!string.IsNullOrWhiteSpace(Model.Company?.City))
+                        {
+                            <span class="badge badge-slate">@Model.Company!.City</span>
+                        }
+                    </div>
+                    <dl class="kv">
+                        <dt>Registration</dt>
+                        <dd class="mono">@(Model.Company?.RegistrationNumber ?? "—")</dd>
+                        <dt>Website</dt>
+                        <dd>@(Model.Company?.Website ?? "—")</dd>
+                    </dl>
+                </section>
+
+                @if (related.Count > 0)
+                {
+                    <section class="card">
+                        <div class="card-head"><h3>Similar jobs</h3></div>
+                        <div class="card-body" style="padding-top:0.6rem">
+                            @foreach (var item in related)
+                            {
+                                <div class="list-row">
+                                    <div class="grow">
+                                        <a asp-action="Details" asp-route-id="@item.Id"><strong>@item.Title</strong></a>
+                                        <span class="meta">@(item.Company?.CompanyName) · @item.Location</span>
+                                    </div>
+                                    <span class="amount">$@item.Budget.ToString("N0")</span>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                }
+            </aside>
+        </div>
+    </div>
+</section>

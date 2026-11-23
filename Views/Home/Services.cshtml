@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "Services";
+}
+
+<section class="hero" style="padding:3.6rem 0 1.4rem">
+    <div class="container">
+        <div class="section-head reveal" style="margin-bottom:0">
+            <span class="eyebrow"><span class="pulse"></span> What we do</span>
+            <h1 style="font-size:clamp(2.1rem,4vw,3.2rem)">Electrical services, <span class="gradient-text">systemised.</span></h1>
+            <p class="section-sub">From a single panel inspection to a multi-site maintenance programme — the platform handles the evidence, the people and the paperwork.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="grid grid-3">
+            <article class="card feature-card reveal">
+                <div class="icon-box"><svg class="icon"><use href="#i-scan" /></svg></div>
+                <h3>AI panel inspections</h3>
+                <p>Score a board in minutes using measured readings. Every finding is severity-ranked with a specific remediation step.</p>
+                <div class="pill-row" style="margin-top:1rem"><span class="badge badge-cyan">Thermal</span><span class="badge badge-cyan">Insulation</span><span class="badge badge-cyan">Load</span></div>
+            </article>
+            <article class="card feature-card reveal">
+                <div class="icon-box green"><svg class="icon"><use href="#i-shield" /></svg></div>
+                <h3>Compliance documentation</h3>
+                <p>Printable, timestamped reports with a full findings register — ready for a client handover or a regulatory visit.</p>
+                <div class="pill-row" style="margin-top:1rem"><span class="badge badge-green">IEC aligned</span><span class="badge badge-green">Audit trail</span></div>
+            </article>
+            <article class="card feature-card reveal">
+                <div class="icon-box amber"><svg class="icon"><use href="#i-users" /></svg></div>
+                <h3>Verified talent sourcing</h3>
+                <p>Filter by specialty, city, certification and rating. Every profile carries a delivery history, not just a CV.</p>
+                <div class="pill-row" style="margin-top:1rem"><span class="badge badge-amber">Certification checks</span><span class="badge badge-amber">Ratings</span></div>
+            </article>
+            <article class="card feature-card reveal">
+                <div class="icon-box"><svg class="icon"><use href="#i-briefcase" /></svg></div>
+                <h3>Job posting &amp; proposals</h3>
+                <p>Publish a scoped job, collect comparable proposals and award with a single click. Status tracking is built in.</p>
+                <div class="pill-row" style="margin-top:1rem"><span class="badge badge-cyan">Pipeline</span><span class="badge badge-cyan">Shortlisting</span></div>
+            </article>
+            <article class="card feature-card reveal">
+                <div class="icon-box green"><svg class="icon"><use href="#i-calculator" /></svg></div>
+                <h3>Cable &amp; load engineering</h3>
+                <p>Conductor sizing, voltage-drop verification and protective device selection against standard current-carrying tables.</p>
+                <div class="pill-row" style="margin-top:1rem"><span class="badge badge-green">Voltage drop</span><span class="badge badge-green">Breaker sizing</span></div>
+            </article>
+            <article class="card feature-card reveal">
+                <div class="icon-box amber"><svg class="icon"><use href="#i-chart" /></svg></div>
+                <h3>Fleet &amp; portfolio reporting</h3>
+                <p>Roll every site into one dashboard: health trend, open findings and spend. Built for facilities and operations leads.</p>
+                <div class="pill-row" style="margin-top:1rem"><span class="badge badge-amber">Multi-site</span><span class="badge badge-amber">Trends</span></div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container split-hero">
+        <div class="reveal">
+            <div class="section-tag">Engagement model</div>
+            <h2 class="section-title">How a project runs</h2>
+            <div class="timeline mt-3">
+                <div class="timeline-item">
+                    <strong>1 · Scope &amp; survey</strong>
+                    <span>Share the site details. We confirm the inspection scope and the readings required.</span>
+                </div>
+                <div class="timeline-item">
+                    <strong>2 · Inspection &amp; scoring</strong>
+                    <span>Capture readings on site or upload photos. The engine produces a scored, evidence-backed report.</span>
+                </div>
+                <div class="timeline-item">
+                    <strong>3 · Remediation</strong>
+                    <span>Approve the findings and hire a verified electrician directly from the marketplace.</span>
+                </div>
+                <div class="timeline-item">
+                    <strong>4 · Handover</strong>
+                    <span>Close the job with a signed, printable record and a scheduled re-inspection date.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card reveal" style="overflow:hidden">
+            <div class="scan-visual" style="border:0;border-radius:0">
+                <img src="~/img/scan-board.jpg" alt="Distribution board with thermal diagnostic overlay" />
+                <span class="overlay-tag"><span class="dot"></span> Thermal overlay · ΔT 18°C</span>
+            </div>
+            <div class="card-body">
+                <div class="between">
+                    <div>
+                        <div class="small muted">Inspection coverage</div>
+                        <h3 style="margin:0.2rem 0 0;font-size:1rem">Panels, risers, solar, EV &amp; more</h3>
+                    </div>
+                    <span class="badge badge-green">Active</span>
+                </div>
+                <div class="progress mt-3"><span style="width:86%"></span></div>
+                <div class="small muted mt-1">86% of reported findings resolved within the first visit</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="cta-band reveal">
+            <span class="eyebrow"><span class="pulse"></span> Talk to an engineer</span>
+            <h2>Not sure which service you need?</h2>
+            <p>Send us the site details and we will map the right inspection scope — no obligation, no sales script.</p>
+            <div class="actions">
+                <a asp-controller="Home" asp-action="Contact" class="btn btn-primary">Contact the team</a>
+                <a asp-controller="Home" asp-action="Pricing" class="btn btn-ghost">View pricing</a>
+            </div>
+        </div>
+    </div>
+</section>

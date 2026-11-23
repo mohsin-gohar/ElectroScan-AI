@@ -1,0 +1,176 @@
+@model ScanOutcomeViewModel
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    Layout = isAuthenticated ? "_DashboardLayout" : "_Layout";
+    ViewData["Title"] = "Inspection report";
+    ViewData["Subtitle"] = Model.Scan.Title;
+
+    var riskKey = Model.Risk.ToString().ToLowerInvariant();
+    var ringColor = Model.Risk switch
+    {
+        RiskLevel.Low => "#34d399",
+        RiskLevel.Moderate => "#fbbf24",
+        _ => "#fb7185"
+    };
+    var riskText = Model.Risk switch
+    {
+        RiskLevel.Low => "No urgent action. Keep the inspection cycle.",
+        RiskLevel.Moderate => "Schedule remediation at the next service window.",
+        RiskLevel.High => "Plan corrective work within the week.",
+        _ => "Isolate affected circuits and inspect immediately."
+    };
+}
+
+@if (!isAuthenticated)
+{
+    <section class="hero" style="padding:3rem 0 0.8rem">
+        <div class="container">
+            <div class="section-head reveal" style="margin-bottom:0">
+                <span class="eyebrow"><span class="pulse"></span> Inspection report</span>
+                <h1 style="font-size:clamp(1.9rem,3.6vw,2.8rem)">@Model.Scan.Title</h1>
+                <p class="section-sub">Generated @Model.Scan.CreatedAt.ToString("MMMM dd, yyyy 'at' HH:mm") UTC</p>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section-tight">
+    <div class="container">
+        <div class="page-head no-print">
+            <div>
+                <div class="breadcrumb">
+                    <a asp-controller="Home" asp-action="Index">Home</a>
+                    <span class="sep">/</span>
+                    <a asp-action="Index">AI scanner</a>
+                    <span class="sep">/</span>
+                    <span>Report #@Model.Scan.Id</span>
+                </div>
+                <h1 style="font-size:1.5rem">@Model.Scan.Title</h1>
+                <p>@Model.Scan.ScanType · report #@Model.Scan.Id.ToString("0000") · @Model.Scan.CreatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+            </div>
+            <div class="page-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-print>
+                    <svg class="icon icon-sm"><use href="#i-download" /></svg> Print / save PDF
+                </button>
+                <a asp-action="Index" class="btn btn-primary btn-sm">
+                    <svg class="icon icon-sm"><use href="#i-plus" /></svg> New scan
+                </a>
+            </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns:1.5fr 1fr;align-items:start">
+            <div class="grid" style="gap:1rem">
+                <section class="card card-pad">
+                    <div class="flex gap-2 wrap" style="align-items:center">
+                        <div class="score-ring" style="--score:@Model.Score;--ring:@ringColor">
+                            <div class="inner">
+                                <strong>@Model.Score</strong>
+                                <span>Health score</span>
+                            </div>
+                        </div>
+                        <div style="flex:1;min-width:200px">
+                            <span class="badge @(Model.Risk == RiskLevel.Low ? "badge-green" : Model.Risk == RiskLevel.Moderate ? "badge-amber" : "badge-red")">@Model.RiskLabel risk</span>
+                            <h2 style="font-size:1.25rem;margin:0.6rem 0 0.3rem">@riskText</h2>
+                            <p class="small muted" style="margin:0">@Model.Scan.Notes</p>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="grid grid-3" style="gap:0.8rem">
+                        <div>
+                            <div class="small muted">Findings</div>
+                            <strong style="color:#fff;font-size:1.1rem">@Model.Results.Count</strong>
+                        </div>
+                        <div>
+                            <div class="small muted">Critical / high</div>
+                            <strong style="color:#fff;font-size:1.1rem">@Model.Results.Count(r => r.Severity is "Critical" or "High")</strong>
+                        </div>
+                        <div>
+                            <div class="small muted">Reported by</div>
+                            <strong style="color:#fff;font-size:1.1rem">@(Model.Scan.User?.FullName ?? "Guest")</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-head">
+                        <div>
+                            <h3>Findings register</h3>
+                            <div class="sub">Ordered by severity</div>
+                        </div>
+                        <span class="badge badge-slate">@Model.Results.Count items</span>
+                    </div>
+                    <div class="card-body" style="padding-top:0.4rem">
+                        @foreach (var finding in Model.Results)
+                        {
+                            var severity = finding.Severity.ToLowerInvariant();
+                            <div class="finding @severity">
+                                <span class="sev">
+                                    <svg class="icon"><use href="#i-@(finding.Severity == "Info" ? "info" : "alert")" /></svg>
+                                </span>
+                                <div style="flex:1">
+                                    <div class="between" style="align-items:flex-start">
+                                        <h4>@finding.Finding</h4>
+                                        <span class="badge @(finding.Severity == "Critical" ? "badge-red" : finding.Severity == "High" ? "badge-red" : finding.Severity == "Moderate" ? "badge-amber" : "badge-cyan")">@finding.Severity</span>
+                                    </div>
+                                    <p>@finding.Category</p>
+                                    @if (!string.IsNullOrWhiteSpace(finding.Recommendation))
+                                    {
+                                        <div class="rec">→ @finding.Recommendation</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <aside class="grid" style="gap:1rem">
+                <section class="risk-banner @riskKey">
+                    <span class="rb-icon" style="color:@ringColor">
+                        <svg class="icon"><use href="#i-shield" /></svg>
+                    </span>
+                    <div>
+                        <h3>@Model.RiskLabel risk</h3>
+                        <p>Health score @Model.Score / 100</p>
+                    </div>
+                </section>
+
+                <section class="card card-pad">
+                    <h3 style="font-size:1rem">Inspection details</h3>
+                    <dl class="kv mt-2">
+                        <dt>Report</dt>
+                        <dd class="mono">#@Model.Scan.Id.ToString("0000")</dd>
+                        <dt>Type</dt>
+                        <dd>@Model.Scan.ScanType</dd>
+                        <dt>Status</dt>
+                        <dd>@Model.Scan.Status</dd>
+                        <dt>Created</dt>
+                        <dd>@Model.Scan.CreatedAt.ToString("MMM dd, yyyy HH:mm")</dd>
+                        <dt>Owner</dt>
+                        <dd>@(Model.Scan.User?.FullName ?? "Guest session")</dd>
+                    </dl>
+                </section>
+
+                <section class="card card-pad">
+                    <div class="icon-box" style="margin-bottom:0.8rem"><svg class="icon"><use href="#i-info" /></svg></div>
+                    <h3 style="font-size:1rem">Safety notice</h3>
+                    <p class="small muted" style="margin:0">
+                        This report is decision support generated from the readings supplied. A qualified electrician must verify
+                        every finding on site before any remediation work begins.
+                    </p>
+                </section>
+
+                @if (!isAuthenticated)
+                {
+                    <section class="card card-pad" style="background:linear-gradient(160deg, rgba(34,211,238,.1), rgba(15,23,42,.7))">
+                        <h3 style="font-size:1rem">Keep this report</h3>
+                        <p class="small muted">Create a free account to store reports, track degradation and share with clients.</p>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm btn-block">Create free account</a>
+                    </section>
+                }
+            </aside>
+        </div>
+    </div>
+</section>

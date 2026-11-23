@@ -1,0 +1,28 @@
+@model Job
+
+<article class="card card-hover job-card">
+    <div class="top">
+        <div>
+            <h3>@Model.Title</h3>
+            <span class="company">@(Model.Company?.CompanyName ?? "Company") · @Model.Location</span>
+        </div>
+        <span class="badge @(Model.Status == JobStatus.Open ? "badge-green" : Model.Status == JobStatus.InProgress ? "badge-cyan" : "badge-slate")">@Model.StatusLabel</span>
+    </div>
+
+    <p class="small muted" style="margin:0">
+        @(Model.Description.Length > 116 ? Model.Description.Substring(0, 116) + "…" : Model.Description)
+    </p>
+
+    <div class="job-meta">
+        <span><svg class="icon icon-sm"><use href="#i-wrench" /></svg>@Model.Category</span>
+        <span><svg class="icon icon-sm"><use href="#i-clock" /></svg>@Model.JobType</span>
+        <span><svg class="icon icon-sm"><use href="#i-calendar" /></svg>@Model.CreatedAt.ToString("MMM dd")</span>
+    </div>
+
+    <div class="foot">
+        <div class="budget">$@Model.Budget.ToString("N0") <span>budget</span></div>
+        <a asp-controller="Jobs" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-ghost btn-sm">
+            View job <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg>
+        </a>
+    </div>
+</article>

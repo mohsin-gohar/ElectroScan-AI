@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<section class="section" style="display:flex;align-items:center;min-height:62vh">
+    <div class="container" style="max-width:560px">
+        <div class="card card-pad center reveal in">
+            <div class="empty-icon" style="width:60px;height:60px;border-radius:17px">
+                <svg class="icon" style="width:26px;height:26px"><use href="#i-lock" /></svg>
+            </div>
+            <div class="eyebrow" style="margin-inline:auto">403 · Restricted</div>
+            <h1 style="font-size:1.8rem">You don't have access to this area</h1>
+            <p class="muted">This section is limited to a different role. If you think this is a mistake, ask an administrator to review your permissions.</p>
+            <div class="flex gap-2" style="justify-content:center;flex-wrap:wrap;margin-top:1.2rem">
+                <a asp-controller="Portal" asp-action="Index" class="btn btn-primary">Go to my workspace</a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-ghost">Back to home</a>
+            </div>
+        </div>
+    </div>
+</section>

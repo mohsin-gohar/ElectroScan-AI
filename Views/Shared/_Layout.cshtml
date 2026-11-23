@@ -1,0 +1,146 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var isAdmin = User.IsInRole("Admin");
+    var dashboardController = isAdmin ? "Dashboard" : "Portal";
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+    var info = TempData["Info"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · ElectroScan AI</title>
+    <meta name="description" content="ElectroScan AI — AI-powered electrical inspection, certified talent and job marketplace for electricians, companies and clients." />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<partial name="_IconSprite" />
+
+<nav class="site-nav">
+    <div class="container nav-inner">
+        <a asp-controller="Home" asp-action="Index" class="brand">
+            <span class="brand-mark"><svg class="icon"><use href="#i-bolt" /></svg></span>
+            <span>ElectroScan AI<small>Electrical Intelligence</small></span>
+        </a>
+
+        <div class="nav-links">
+            <a asp-controller="Home" asp-action="Index" class="@(controller == "Home" ? "active" : "")">Home</a>
+            <a asp-controller="Home" asp-action="Services" class="@(controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Services" ? "active" : "")">Services</a>
+            <a asp-controller="Home" asp-action="Pricing" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Pricing" ? "active" : "")">Pricing</a>
+            <a asp-controller="AIScan" asp-action="Index" class="@(controller == "AIScan" ? "active" : "")">AI Scanner</a>
+            <a asp-controller="Calculator" asp-action="Index" class="@(controller == "Calculator" ? "active" : "")">Calculator</a>
+            <a asp-controller="Jobs" asp-action="Index" class="@(controller == "Jobs" ? "active" : "")">Jobs</a>
+            <a asp-controller="Home" asp-action="Faq" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Faq" ? "active" : "")">FAQ</a>
+            <a asp-controller="Home" asp-action="Contact" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : "")">Contact</a>
+        </div>
+
+        <div class="nav-actions">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="@dashboardController" asp-action="Index" class="btn btn-ghost btn-sm">
+                    <svg class="icon icon-sm"><use href="#i-grid" /></svg> Dashboard
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                    <button type="submit" class="btn btn-primary btn-sm">Sign out</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn btn-ghost btn-sm">Sign in</a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">Get started</a>
+            }
+            <button type="button" class="nav-toggle" data-nav-toggle aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon"><use href="#i-menu" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="nav-mobile">
+        <div class="container">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <a asp-controller="Home" asp-action="Services">Services</a>
+            <a asp-controller="Home" asp-action="Pricing">Pricing</a>
+            <a asp-controller="AIScan" asp-action="Index">AI Scanner</a>
+            <a asp-controller="Calculator" asp-action="Index">Wire Calculator</a>
+            <a asp-controller="Jobs" asp-action="Index">Job Marketplace</a>
+            <a asp-controller="Home" asp-action="Faq">FAQ</a>
+            <a asp-controller="Home" asp-action="Contact">Contact</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="@dashboardController" asp-action="Index">Dashboard</a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login">Sign in</a>
+            }
+        </div>
+    </div>
+</nav>
+
+<main>
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a asp-controller="Home" asp-action="Index" class="brand">
+                    <span class="brand-mark"><svg class="icon"><use href="#i-bolt" /></svg></span>
+                    <span>ElectroScan AI<small>Electrical Intelligence</small></span>
+                </a>
+                <p>The operating system for electrical work — AI inspections, verified talent, and a marketplace that keeps projects moving.</p>
+                <div class="pill-row">
+                    <span class="badge badge-cyan">ISO-ready reports</span>
+                    <span class="badge badge-slate">IEC aligned</span>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <a asp-controller="AIScan" asp-action="Index">AI Scanner</a>
+                <a asp-controller="Calculator" asp-action="Index">Wire Calculator</a>
+                <a asp-controller="Jobs" asp-action="Index">Job Marketplace</a>
+                <a asp-controller="Home" asp-action="Pricing">Pricing</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a asp-controller="Home" asp-action="Services">Services</a>
+                <a asp-controller="Home" asp-action="Faq">FAQ</a>
+                <a asp-controller="Home" asp-action="Contact">Contact</a>
+                <a asp-controller="Account" asp-action="Register">Create account</a>
+            </div>
+            <div class="footer-col">
+                <h4>Account</h4>
+                <a asp-controller="Account" asp-action="Login">Sign in</a>
+                <a asp-controller="Account" asp-action="Register">Register</a>
+                <a asp-controller="@dashboardController" asp-action="Index">Workspace</a>
+                <a asp-controller="AIScan" asp-action="MyScans">My reports</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© @DateTime.UtcNow.Year ElectroScan AI. All rights reserved.</span>
+            <span class="status"><span class="status-dot"></span> All systems operational</span>
+        </div>
+    </div>
+</footer>
+
+@if (success != null)
+{
+    <div class="toast success" role="status"><svg class="icon"><use href="#i-check" /></svg><span>@success</span></div>
+}
+@if (error != null)
+{
+    <div class="toast error" role="alert"><svg class="icon"><use href="#i-alert" /></svg><span>@error</span></div>
+}
+@if (info != null)
+{
+    <div class="toast" role="status"><svg class="icon"><use href="#i-info" /></svg><span>@info</span></div>
+}
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,193 @@
+@model WireCalculatorViewModel
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    Layout = isAuthenticated ? "_DashboardLayout" : "_Layout";
+    ViewData["Title"] = "Wire calculator";
+    ViewData["Subtitle"] = "Cable sizing, voltage drop and breaker selection";
+    var dropWidth = Model.HasResult ? Math.Min(Model.VoltageDropPercent / 5 * 100, 100) : 0;
+}
+
+@if (!isAuthenticated)
+{
+    <section class="hero" style="padding:3.4rem 0 1rem">
+        <div class="container">
+            <div class="section-head reveal" style="margin-bottom:0">
+                <span class="eyebrow"><span class="pulse"></span> Engineering tools</span>
+                <h1 style="font-size:clamp(2.1rem,4vw,3.2rem)">Size the cable. <span class="gradient-text">Verify the drop.</span></h1>
+                <p class="section-sub">Standard copper conductor tables, voltage-drop limits and protective device selection — calculated instantly.</p>
+            </div>
+        </div>
+    </section>
+}
+
+@if (isAuthenticated)
+{
+    <div class="page-head">
+        <div>
+            <h1>Wire &amp; cable calculator</h1>
+            <p>Size conductors, verify voltage drop and select the protective device.</p>
+        </div>
+        <div class="page-actions">
+            <a asp-action="Index" asp-controller="AIScan" class="btn btn-ghost btn-sm">AI scanner</a>
+        </div>
+    </div>
+}
+
+<section class="section-tight">
+    <div class="container">
+        <div class="grid" style="grid-template-columns:1.4fr 1fr;align-items:start">
+            <section class="card">
+                <div class="card-head">
+                    <div>
+                        <h3>Load &amp; cable parameters</h3>
+                        <div class="sub">Copper conductors · 70°C thermoplastic</div>
+                    </div>
+                    <span class="badge badge-cyan">IEC 60364</span>
+                </div>
+                <div class="card-body">
+                    <form id="wireCalculator" asp-action="Calculate" method="post" data-loading="Calculating…" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label asp-for="LoadWatts">Connected load (W) *</label>
+                                <input asp-for="LoadWatts" class="input" type="number" step="50" min="50" max="500000" />
+                                <span asp-validation-for="LoadWatts" class="field-validation-error"></span>
+                            </div>
+                            <div class="form-field">
+                                <label asp-for="Voltage">System voltage (V) *</label>
+                                <input asp-for="Voltage" class="input" type="number" step="1" min="110" max="480" />
+                                <span asp-validation-for="Voltage" class="field-validation-error"></span>
+                            </div>
+                            <div class="form-field">
+                                <label asp-for="DistanceMeters">Cable run (m) *</label>
+                                <input asp-for="DistanceMeters" class="input" type="number" step="1" min="1" max="500" />
+                                <span asp-validation-for="DistanceMeters" class="field-validation-error"></span>
+                            </div>
+                            <div class="form-field">
+                                <label asp-for="Phase">Phase</label>
+                                <select asp-for="Phase" class="select">
+                                    <option value="Single">Single phase</option>
+                                    <option value="Three">Three phase</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info" style="margin-top:0.2rem">
+                            <svg class="icon"><use href="#i-info" /></svg>
+                            <span>Estimated design current: <strong id="currentPreview">—</strong></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <svg class="icon icon-sm"><use href="#i-calculator" /></svg> Calculate cable
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <aside class="grid" style="gap:1rem">
+                @if (Model.HasResult)
+                {
+                    <section class="card card-pad" style="border-color:rgba(34,211,238,.35)">
+                        <div class="between" style="margin-bottom:0.8rem">
+                            <div>
+                                <div class="small muted">Recommended conductor</div>
+                                <div class="kpi-value" style="font-size:1.7rem">@Model.WireSizeMm2.ToString("0.#") mm²</div>
+                            </div>
+                            <span class="badge badge-green">Copper</span>
+                        </div>
+
+                        <div class="progress @(Model.VoltageDropPercent > 3 ? "amber" : "")">
+                            <span style="width:@dropWidth%"></span>
+                        </div>
+                        <div class="between small muted" style="margin-top:0.35rem">
+                            <span>Voltage drop @Model.VoltageDropPercent.ToString("0.00")%</span>
+                            <span>limit 3%</span>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="grid grid-2" style="gap:0.8rem">
+                            <div>
+                                <div class="small muted">Design current</div>
+                                <strong style="color:#fff">@Model.Current.ToString("0.0") A</strong>
+                            </div>
+                            <div>
+                                <div class="small muted">Breaker</div>
+                                <strong style="color:#fff">@Model.RecommendedBreaker.ToString("0") A</strong>
+                            </div>
+                            <div>
+                                <div class="small muted">Drop (volts)</div>
+                                <strong style="color:#fff">@Model.VoltageDropVolts.ToString("0.00") V</strong>
+                            </div>
+                            <div>
+                                <div class="small muted">Cable</div>
+                                <strong style="color:#fff">@Model.RecommendedCable</strong>
+                            </div>
+                        </div>
+
+                        @if (Model.VoltageDropPercent > 3)
+                        {
+                            <div class="alert alert-error" style="margin:1rem 0 0">
+                                <svg class="icon"><use href="#i-alert" /></svg>
+                                <span>Voltage drop exceeds 3%. Increase the conductor size or reduce the run length.</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-success" style="margin:1rem 0 0">
+                                <svg class="icon"><use href="#i-check" /></svg>
+                                <span>Within the 3% voltage-drop limit for this circuit.</span>
+                            </div>
+                        }
+                    </section>
+                }
+                else
+                {
+                    <section class="card card-pad">
+                        <div class="icon-box"><svg class="icon"><use href="#i-calculator" /></svg></div>
+                        <h3 style="font-size:1.05rem">Results appear here</h3>
+                        <p class="small muted" style="margin:0">Enter the load, voltage and cable run to see conductor size, voltage drop and the recommended breaker.</p>
+                    </section>
+                }
+
+                <section class="card card-pad">
+                    <h3 style="font-size:1rem">Method</h3>
+                    <div class="timeline mt-2">
+                        <div class="timeline-item"><strong>Design current</strong><span>I = P / V (single) or P / (√3 · V) for three phase.</span></div>
+                        <div class="timeline-item"><strong>Conductor size</strong><span>First standard size whose tabulated capacity covers 1.15 × design current.</span></div>
+                        <div class="timeline-item"><strong>Voltage drop</strong><span>ρ = 0.0175 Ω·mm²/m, doubled for single phase; limited to 3%.</span></div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        @if (Model.Recent.Count > 0)
+        {
+            <section class="card mt-2">
+                <div class="card-head">
+                    <div><h3>Recent calculations</h3><div class="sub">Saved automatically to your account</div></div>
+                </div>
+                <div class="table-wrap" style="border:0;border-radius:0;background:transparent">
+                    <table class="data">
+                        <thead><tr><th>Load</th><th>Phase</th><th>Run</th><th>Cable</th><th>Drop</th><th>Breaker</th><th>Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in Model.Recent)
+                            {
+                                <tr>
+                                    <td>@item.LoadWatts.ToString("N0") W</td>
+                                    <td>@item.Phase</td>
+                                    <td>@item.DistanceMeters.ToString("0") m</td>
+                                    <td class="nowrap">@item.WireSizeMm2.ToString("0.#") mm²</td>
+                                    <td><span class="badge @(item.VoltageDropPercent > 3 ? "badge-amber" : "badge-green")">@item.VoltageDropPercent.ToString("0.00")%</span></td>
+                                    <td>@item.RecommendedBreaker.ToString("0") A</td>
+                                    <td class="nowrap">@item.CreatedAt.ToString("MMM dd")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    </div>
+</section>

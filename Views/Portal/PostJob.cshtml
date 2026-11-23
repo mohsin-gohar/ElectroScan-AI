@@ -1,0 +1,117 @@
+@model Job
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Post a job";
+    ViewData["Subtitle"] = "Publish a scoped role to the marketplace";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Post a job</h1>
+        <p>A clear scope and budget gets you comparable proposals, faster.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="MyJobs" class="btn btn-ghost btn-sm">Back to my jobs</a>
+    </div>
+</div>
+
+<div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:start">
+    <section class="card">
+        <div class="card-head">
+            <h3>Job details</h3>
+            <span class="badge badge-cyan">Visible to verified electricians</span>
+        </div>
+        <div class="card-body">
+            <form asp-action="PostJob" method="post" data-loading="Publishing…" novalidate>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="form-field">
+                    <label asp-for="Title">Job title *</label>
+                    <input asp-for="Title" class="input" placeholder="e.g. 400A Industrial Panel Upgrade" />
+                    <span asp-validation-for="Title" class="field-validation-error"></span>
+                </div>
+
+                <div class="form-field">
+                    <label asp-for="Description">Scope of work *</label>
+                    <textarea asp-for="Description" class="textarea" placeholder="Describe the site, the work, materials responsibility and acceptance criteria."></textarea>
+                    <span asp-validation-for="Description" class="field-validation-error"></span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label asp-for="Category">Category</label>
+                        <select asp-for="Category" class="select">
+                            <option>Installation</option>
+                            <option>Panel Upgrade</option>
+                            <option>Maintenance</option>
+                            <option>Audit</option>
+                            <option>Solar</option>
+                            <option>EV Charging</option>
+                            <option>Lighting</option>
+                            <option>Residential</option>
+                            <option>Industrial</option>
+                            <option>Emergency</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Location">Location</label>
+                        <input asp-for="Location" class="input" placeholder="e.g. Lahore" />
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Budget">Budget (USD) *</label>
+                        <input asp-for="Budget" class="input" type="number" step="50" min="1" placeholder="2500" />
+                        <span asp-validation-for="Budget" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="JobType">Engagement</label>
+                        <select asp-for="JobType" class="select">
+                            <option>Contract</option>
+                            <option>Full-time</option>
+                            <option>Consulting</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Urgency">Priority</label>
+                        <select asp-for="Urgency" class="select">
+                            <option>Standard</option>
+                            <option>High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Deadline">Deadline</label>
+                        <input asp-for="Deadline" class="input" type="date" asp-format="{0:yyyy-MM-dd}" />
+                    </div>
+                </div>
+
+                <div class="between wrap" style="margin-top:0.6rem">
+                    <span class="small muted">You can review applicants from “My jobs”.</span>
+                    <button type="submit" class="btn btn-primary">
+                        <svg class="icon icon-sm"><use href="#i-plus" /></svg> Publish job
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <aside class="grid" style="gap:1rem">
+        <div class="card card-pad">
+            <div class="icon-box"><svg class="icon"><use href="#i-info" /></svg></div>
+            <h3 style="font-size:1rem">What good looks like</h3>
+            <div class="timeline mt-2">
+                <div class="timeline-item"><strong>Specific scope</strong><span>Name the board, the circuit count and the standard to meet.</span></div>
+                <div class="timeline-item"><strong>Realistic budget</strong><span>Check the market rates page before you publish.</span></div>
+                <div class="timeline-item"><strong>Clear acceptance</strong><span>State what a completed handover includes — tests, certificates, photos.</span></div>
+            </div>
+        </div>
+        <div class="card card-pad">
+            <h3 style="font-size:1rem">Need a benchmark?</h3>
+            <p class="small muted">Use the wire calculator or review national rate benchmarks before setting a budget.</p>
+            <a asp-controller="Calculator" asp-action="Index" class="btn btn-ghost btn-sm btn-block">Open calculator</a>
+        </div>
+    </aside>
+</div>

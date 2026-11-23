@@ -1,0 +1,82 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = "_AuthLayout";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="auth-card">
+    <span class="eyebrow">Welcome back</span>
+    <h1>Sign in to your workspace</h1>
+    <p class="lead">Use your account credentials, or pick a demo role below.</p>
+
+    <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" data-loading="Signing in…" novalidate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-field">
+            <label asp-for="Email">Email address</label>
+            <input asp-for="Email" class="input" placeholder="you@company.com" autocomplete="email" autofocus />
+            <span asp-validation-for="Email" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="Password">Password</label>
+            <div class="input-group">
+                <input asp-for="Password" class="input" placeholder="Your password" autocomplete="current-password" />
+                <button type="button" class="pwd-toggle" data-reveal aria-label="Show password">
+                    <svg class="icon eye-open"><use href="#i-eye" /></svg>
+                    <svg class="icon eye-off"><use href="#i-eye-off" /></svg>
+                </button>
+            </div>
+            <span asp-validation-for="Password" class="field-validation-error"></span>
+        </div>
+
+        <div class="between" style="margin-bottom:1.2rem">
+            <label class="check-row">
+                <input asp-for="RememberMe" /> Remember me for 14 days
+            </label>
+            <a href="mailto:hello@electroscann.ai?subject=Password%20reset" class="small">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+            Sign in <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg>
+        </button>
+    </form>
+
+    <div class="demo-accounts">
+        <div class="small muted" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Demo accounts</span>
+            <span class="badge badge-slate">Password shown</span>
+        </div>
+        <div class="demo-grid" style="margin-top:0.6rem">
+            <button type="button" class="demo-btn" data-demo-email="admin@electroscann.ai" data-demo-password="Admin123!">
+                <strong>Administrator</strong>Admin123!
+            </button>
+            <button type="button" class="demo-btn" data-demo-email="electrician@electroscann.ai" data-demo-password="Electrician123!">
+                <strong>Electrician</strong>Electrician123!
+            </button>
+            <button type="button" class="demo-btn" data-demo-email="company@electroscann.ai" data-demo-password="Company123!">
+                <strong>Company</strong>Company123!
+            </button>
+            <button type="button" class="demo-btn" data-demo-email="client@electroscann.ai" data-demo-password="Client123!">
+                <strong>Client</strong>Client123!
+            </button>
+        </div>
+    </div>
+
+    <div class="auth-foot">
+        New to ElectroScan AI? <a asp-controller="Account" asp-action="Register">Create an account</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.demo-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.getElementById('Email').value = btn.dataset.demoEmail;
+                document.getElementById('Password').value = btn.dataset.demoPassword;
+                document.getElementById('Password').focus();
+            });
+        });
+    </script>
+}

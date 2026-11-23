@@ -1,0 +1,59 @@
+@model List<Notification>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Notifications";
+    ViewData["Subtitle"] = "Activity that needs your attention";
+    var unread = Model.Count(n => !n.IsRead);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Notifications</h1>
+        <p>@Model.Count total · @unread unread</p>
+    </div>
+    <div class="page-actions">
+        @if (unread > 0)
+        {
+            <form asp-action="MarkAllRead" method="post">
+                <button type="submit" class="btn btn-ghost btn-sm">
+                    <svg class="icon icon-sm"><use href="#i-check" /></svg> Mark all as read
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card card-pad empty">
+        <div class="empty-icon"><svg class="icon"><use href="#i-bell" /></svg></div>
+        <h3>You're all caught up</h3>
+        <p>New applications, messages and report updates will appear here.</p>
+    </div>
+}
+else
+{
+    <div class="grid" style="gap:0.7rem">
+        @foreach (var notification in Model)
+        {
+            <article class="card card-pad" style="@(notification.IsRead ? "" : "border-color:rgba(34,211,238,.28);background:rgba(34,211,238,.03)")">
+                <div class="flex gap-2" style="align-items:flex-start">
+                    <span class="kpi-icon" style="@(notification.Type == "success" ? "background:rgba(52,211,153,.12);color:#34d399" : notification.Type == "warning" ? "background:rgba(251,191,36,.12);color:#fbbf24" : "")">
+                        <svg class="icon"><use href="#i-@(notification.Type == "success" ? "check" : notification.Type == "warning" ? "alert" : "bell")" /></svg>
+                    </span>
+                    <div class="grow">
+                        <div class="between" style="align-items:flex-start">
+                            <strong style="color:#fff;font-size:0.9rem">@notification.Title</strong>
+                            <span class="small muted nowrap">@notification.CreatedAt.ToString("MMM dd, HH:mm")</span>
+                        </div>
+                        <p class="small muted" style="margin:0.25rem 0 0">@notification.Body</p>
+                    </div>
+                    @if (!notification.IsRead)
+                    {
+                        <span class="badge badge-cyan">New</span>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}

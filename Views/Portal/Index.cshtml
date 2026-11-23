@@ -1,0 +1,367 @@
+@model PortalDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Your workspace at a glance";
+
+    var role = Model.User.Role;
+    var greeting = DateTime.Now.Hour < 12 ? "Good morning" : DateTime.Now.Hour < 18 ? "Good afternoon" : "Good evening";
+    var openCompanyJobs = Model.CompanyJobs.Count(j => j.Status == JobStatus.Open);
+}
+
+<div class="page-head">
+    <div>
+        <h1>@greeting, @Model.User.FirstName</h1>
+        <p>
+            @if (role == UserRole.Electrician)
+            {
+                <span>Track your applications and find your next project.</span>
+            }
+            else if (role == UserRole.Company)
+            {
+                <span>Manage hiring, applications and your open roles.</span>
+            }
+            else
+            {
+                <span>Your inspection reports, messages and plan in one place.</span>
+            }
+        </p>
+    </div>
+    <div class="page-actions">
+        <a asp-controller="AIScan" asp-action="Index" class="btn btn-ghost btn-sm">
+            <svg class="icon icon-sm"><use href="#i-sparkles" /></svg> New scan
+        </a>
+        @if (role == UserRole.Company)
+        {
+            <a asp-controller="Portal" asp-action="PostJob" class="btn btn-primary btn-sm">
+                <svg class="icon icon-sm"><use href="#i-plus" /></svg> Post a job
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Jobs" asp-action="Index" class="btn btn-primary btn-sm">
+                <svg class="icon icon-sm"><use href="#i-search" /></svg> Find jobs
+            </a>
+        }
+    </div>
+</div>
+
+<div class="kpi-grid">
+    @if (role == UserRole.Electrician)
+    {
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Applications</span><span class="kpi-icon"><svg class="icon"><use href="#i-file" /></svg></span></div>
+            <div class="kpi-value" data-count="@Model.Applications.Count">0</div>
+            <div class="kpi-foot"><span>@Model.Applications.Count(a => a.Status == ApplicationStatus.Pending) pending review</span></div>
+        </article>
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Rating</span><span class="kpi-icon"><svg class="icon"><use href="#i-star" /></svg></span></div>
+            <div class="kpi-value">@((Model.Electrician?.Rating ?? 0).ToString("0.0"))</div>
+            <div class="kpi-foot"><span>@(Model.Electrician?.TotalReviews ?? 0) reviews</span></div>
+        </article>
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Jobs completed</span><span class="kpi-icon"><svg class="icon"><use href="#i-briefcase" /></svg></span></div>
+            <div class="kpi-value" data-count="@(Model.Electrician?.TotalJobsCompleted ?? 0)">0</div>
+            <div class="kpi-foot"><span>@(Model.Electrician?.ExperienceYears ?? 0) years experience</span></div>
+        </article>
+    }
+    else if (role == UserRole.Company)
+    {
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Open roles</span><span class="kpi-icon"><svg class="icon"><use href="#i-briefcase" /></svg></span></div>
+            <div class="kpi-value" data-count="@openCompanyJobs">0</div>
+            <div class="kpi-foot"><span>of @Model.CompanyJobs.Count posted</span></div>
+        </article>
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Applicants</span><span class="kpi-icon"><svg class="icon"><use href="#i-users" /></svg></span></div>
+            <div class="kpi-value" data-count="@Model.ReceivedApplications.Count">0</div>
+            <div class="kpi-foot"><span>@Model.ReceivedApplications.Count(a => a.Status == ApplicationStatus.Pending) awaiting decision</span></div>
+        </article>
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Verified talent</span><span class="kpi-icon"><svg class="icon"><use href="#i-shield" /></svg></span></div>
+            <div class="kpi-value" data-count="@Model.TopTalent.Count">0</div>
+            <div class="kpi-foot"><span>recommended profiles</span></div>
+        </article>
+    }
+    else
+    {
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Reports</span><span class="kpi-icon"><svg class="icon"><use href="#i-scan" /></svg></span></div>
+            <div class="kpi-value" data-count="@Model.Scans.Count">0</div>
+            <div class="kpi-foot"><span>AI inspections stored</span></div>
+        </article>
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Avg health score</span><span class="kpi-icon"><svg class="icon"><use href="#i-shield" /></svg></span></div>
+            <div class="kpi-value">@Model.AverageHealthScore.ToString("0.0")</div>
+            <div class="kpi-foot"><span>across your sites</span></div>
+        </article>
+        <article class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Unread messages</span><span class="kpi-icon"><svg class="icon"><use href="#i-message" /></svg></span></div>
+            <div class="kpi-value" data-count="@Model.UnreadMessages">0</div>
+            <div class="kpi-foot"><span>from electricians and support</span></div>
+        </article>
+    }
+
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Plan</span><span class="kpi-icon"><svg class="icon"><use href="#i-card" /></svg></span></div>
+        <div class="kpi-value" style="font-size:1.35rem">@(Model.Subscription?.Plan ?? "Free")</div>
+        <div class="kpi-foot">
+            @if (Model.Subscription is not null)
+            {
+                <span class="badge badge-green">@Model.Subscription.Status</span>
+                <span>renews @(Model.Subscription.ExpiresAt?.ToString("MMM dd") ?? "—")</span>
+            }
+            else
+            {
+                <span>No active subscription</span>
+            }
+        </div>
+    </article>
+</div>
+
+<div class="grid mt-2" style="grid-template-columns:1.6fr 1fr">
+    <div class="grid" style="gap:1rem">
+        @if (role == UserRole.Electrician)
+        {
+            <section class="card">
+                <div class="card-head">
+                    <div><h3>My applications</h3><div class="sub">Latest proposals you sent</div></div>
+                    <a asp-action="Applications" class="btn btn-ghost btn-sm">View all</a>
+                </div>
+                @if (Model.Applications.Count == 0)
+                {
+                    <div class="empty">
+                        <div class="empty-icon"><svg class="icon"><use href="#i-file" /></svg></div>
+                        <h3>No applications yet</h3>
+                        <p>Browse the marketplace and send your first proposal.</p>
+                        <a asp-controller="Jobs" asp-action="Index" class="btn btn-primary btn-sm">Find jobs</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-wrap" style="border:0;border-radius:0;background:transparent">
+                        <table class="data">
+                            <thead><tr><th>Job</th><th>Company</th><th>Proposed</th><th>Status</th></tr></thead>
+                            <tbody>
+                                @foreach (var application in Model.Applications)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@application.JobId" class="primary-cell">@application.Job?.Title</a>
+                                            <span class="sub-cell">@application.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                        </td>
+                                        <td>@(application.Job?.Company?.CompanyName ?? "—")</td>
+                                        <td class="nowrap">$@application.ProposedRate.ToString("N0")</td>
+                                        <td>
+                                            <span class="badge @(application.Status == ApplicationStatus.Accepted ? "badge-green" : application.Status == ApplicationStatus.Shortlisted ? "badge-cyan" : application.Status == ApplicationStatus.Rejected ? "badge-red" : "badge-amber")">@application.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <div><h3>Recommended jobs</h3><div class="sub">Open work that matches your trade</div></div>
+                    <a asp-controller="Jobs" asp-action="Index" class="btn btn-ghost btn-sm">Browse</a>
+                </div>
+                <div class="card-body" style="padding-top:0.7rem">
+                    @foreach (var job in Model.RecommendedJobs)
+                    {
+                        <div class="list-row">
+                            <div class="grow">
+                                <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id"><strong>@job.Title</strong></a>
+                                <span class="meta">@(job.Company?.CompanyName) · @job.Location · @job.Category</span>
+                            </div>
+                            <span class="amount">$@job.Budget.ToString("N0")</span>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+        else if (role == UserRole.Company)
+        {
+            <section class="card">
+                <div class="card-head">
+                    <div><h3>Your open roles</h3><div class="sub">Live jobs and applicant counts</div></div>
+                    <a asp-action="MyJobs" class="btn btn-ghost btn-sm">Manage</a>
+                </div>
+                @if (Model.CompanyJobs.Count == 0)
+                {
+                    <div class="empty">
+                        <div class="empty-icon"><svg class="icon"><use href="#i-briefcase" /></svg></div>
+                        <h3>No jobs posted</h3>
+                        <p>Publish your first role to start receiving proposals.</p>
+                        <a asp-action="PostJob" class="btn btn-primary btn-sm">Post a job</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="card-body" style="padding-top:0.7rem">
+                        @foreach (var job in Model.CompanyJobs)
+                        {
+                            <div class="list-row">
+                                <div class="grow">
+                                    <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id"><strong>@job.Title</strong></a>
+                                    <span class="meta">@job.Location · @job.JobApplications.Count applicants · $@job.Budget.ToString("N0")</span>
+                                </div>
+                                <span class="badge @(job.Status == JobStatus.Open ? "badge-green" : job.Status == JobStatus.InProgress ? "badge-cyan" : "badge-slate")">@job.StatusLabel</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <div><h3>Recent applicants</h3><div class="sub">Review and shortlist</div></div>
+                    <a asp-action="Applications" class="btn btn-ghost btn-sm">All applications</a>
+                </div>
+                <div class="card-body" style="padding-top:0.7rem">
+                    @foreach (var application in Model.ReceivedApplications)
+                    {
+                        <div class="list-row">
+                            <span class="avatar avatar-sm green">@(application.Electrician?.User?.Initials ?? "?")</span>
+                            <div class="grow">
+                                <strong>@(application.Electrician?.User?.FullName ?? "Applicant")</strong>
+                                <span class="meta">@application.Job?.Title · $@application.ProposedRate.ToString("N0")</span>
+                            </div>
+                            <span class="badge @(application.Status == ApplicationStatus.Accepted ? "badge-green" : application.Status == ApplicationStatus.Rejected ? "badge-red" : "badge-amber")">@application.Status</span>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="card">
+                <div class="card-head">
+                    <div><h3>Recent reports</h3><div class="sub">Your latest AI inspections</div></div>
+                    <a asp-controller="AIScan" asp-action="MyScans" class="btn btn-ghost btn-sm">All reports</a>
+                </div>
+                @if (Model.Scans.Count == 0)
+                {
+                    <div class="empty">
+                        <div class="empty-icon"><svg class="icon"><use href="#i-scan" /></svg></div>
+                        <h3>No reports yet</h3>
+                        <p>Run your first AI panel inspection in under five minutes.</p>
+                        <a asp-controller="AIScan" asp-action="Index" class="btn btn-primary btn-sm">Start a scan</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="card-body" style="padding-top:0.7rem">
+                        @foreach (var scan in Model.Scans)
+                        {
+                            <div class="list-row">
+                                <span class="avatar avatar-sm @(scan.RiskLevel == RiskLevel.Low ? "green" : scan.RiskLevel == RiskLevel.Critical ? "" : "amber")">@scan.HealthScore</span>
+                                <div class="grow">
+                                    <a asp-controller="AIScan" asp-action="Result" asp-route-id="@scan.Id"><strong>@scan.Title</strong></a>
+                                    <span class="meta">@scan.ScanType · @scan.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                </div>
+                                <span class="badge @(scan.RiskLevel == RiskLevel.Low ? "badge-green" : scan.RiskLevel == RiskLevel.Moderate ? "badge-amber" : "badge-red")">@scan.RiskLevel</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <div><h3>Open jobs</h3><div class="sub">Verified companies hiring now</div></div>
+                    <a asp-controller="Jobs" asp-action="Index" class="btn btn-ghost btn-sm">Browse all</a>
+                </div>
+                <div class="card-body" style="padding-top:0.7rem">
+                    @foreach (var job in Model.RecommendedJobs)
+                    {
+                        <div class="list-row">
+                            <div class="grow">
+                                <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id"><strong>@job.Title</strong></a>
+                                <span class="meta">@(job.Company?.CompanyName) · @job.Location</span>
+                            </div>
+                            <span class="amount">$@job.Budget.ToString("N0")</span>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="grid" style="gap:1rem;align-content:start">
+        <section class="card">
+            <div class="card-head">
+                <h3>Subscription</h3>
+                <a asp-action="Subscription" class="small">Manage</a>
+            </div>
+            <div class="card-body">
+                @if (Model.Subscription is not null)
+                {
+                    <div class="between" style="margin-bottom:0.9rem">
+                        <div>
+                            <div class="kpi-value" style="font-size:1.4rem">@Model.Subscription.Plan</div>
+                            <div class="small muted">$@Model.Subscription.Amount.ToString("N0") / month</div>
+                        </div>
+                        <span class="badge @(Model.Subscription.Status == SubscriptionStatus.Active ? "badge-green" : "badge-amber")">@Model.Subscription.Status</span>
+                    </div>
+                    <div class="progress"><span style="width:@(Model.Subscription.Status == SubscriptionStatus.Active ? 82 : 40)%"></span></div>
+                    <div class="small muted mt-1">Renews @(Model.Subscription.ExpiresAt?.ToString("MMMM dd, yyyy") ?? "—")</div>
+                }
+                else
+                {
+                    <p class="small muted">You are on the free tier. Upgrade for unlimited scans and team seats.</p>
+                    <a asp-action="Subscription" class="btn btn-primary btn-sm btn-block">View plans</a>
+                }
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h3>Messages</h3>
+                <span class="badge @(Model.UnreadMessages > 0 ? "badge-amber" : "badge-slate")">@Model.UnreadMessages unread</span>
+            </div>
+            <div class="card-body" style="padding-top:0.6rem">
+                @if (Model.RecentMessages.Count == 0)
+                {
+                    <p class="small muted" style="margin:0.6rem 0">No messages yet.</p>
+                }
+                else
+                {
+                    @foreach (var message in Model.RecentMessages)
+                    {
+                        <div class="list-row">
+                            <span class="avatar avatar-sm">@(message.Sender?.Initials ?? "?")</span>
+                            <div class="grow">
+                                <strong>@(message.Sender?.FullName ?? "Unknown")</strong>
+                                <span class="meta">@message.Subject</span>
+                            </div>
+                            <span class="small muted nowrap">@message.CreatedAt.ToString("HH:mm")</span>
+                        </div>
+                    }
+                }
+                <a asp-action="Messages" class="btn btn-ghost btn-sm btn-block mt-2">Open inbox</a>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h3>Notifications</h3>
+                <a asp-action="Notifications" class="small">View all</a>
+            </div>
+            <div class="card-body" style="padding-top:0.6rem">
+                @foreach (var notification in Model.Notifications)
+                {
+                    <div class="list-row">
+                        <span class="kpi-icon" style="@(notification.IsRead ? "opacity:.55" : "")"><svg class="icon"><use href="#i-bell" /></svg></span>
+                        <div class="grow">
+                            <strong>@notification.Title</strong>
+                            <span class="meta">@notification.Body</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

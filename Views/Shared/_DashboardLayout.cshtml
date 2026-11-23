@@ -1,0 +1,271 @@
+@inject Electroscann_ai.Data.ElectroscannDbContext Db
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var isAdmin = User.IsInRole("Admin");
+    var isCompany = User.IsInRole("Company");
+    var isElectrician = User.IsInRole("Electrician");
+    var roleName = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Member";
+    var displayName = User.Identity?.Name ?? "Account";
+    var initials = User.FindFirst("initials")?.Value ?? "?";
+    var pageTitle = ViewData["Title"] as string ?? "Dashboard";
+    var pageSubtitle = ViewData["Subtitle"] as string;
+
+    var unread = 0;
+    if (int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var userId))
+    {
+        unread = await Db.Notifications.CountAsync(n => n.UserId == userId && !n.IsRead);
+    }
+
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+    var info = TempData["Info"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@pageTitle · ElectroScan AI</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<partial name="_IconSprite" />
+
+<div class="shell">
+    <aside class="sidebar">
+        <div class="sidebar-head">
+            <a asp-controller="Home" asp-action="Index" class="brand">
+                <span class="brand-mark"><svg class="icon"><use href="#i-bolt" /></svg></span>
+                <span>ElectroScan<small>@roleName workspace</small></span>
+            </a>
+            <button type="button" class="icon-btn mobile-menu-btn" data-sidebar-toggle aria-label="Close navigation">
+                <svg class="icon"><use href="#i-close" /></svg>
+            </button>
+        </div>
+
+        <div class="side-scroll">
+            @if (isAdmin)
+            {
+                <div class="side-group">
+                    <div class="side-group-label">Overview</div>
+                    <a asp-controller="Dashboard" asp-action="Index" class="side-link @(controller == "Dashboard" && action == "Index" ? "active" : "")">
+                        <svg class="icon"><use href="#i-grid" /></svg> Command centre
+                    </a>
+                </div>
+                <div class="side-group">
+                    <div class="side-group-label">People</div>
+                    <a asp-controller="Dashboard" asp-action="Users" class="side-link @(action == "Users" ? "active" : "")">
+                        <svg class="icon"><use href="#i-users" /></svg> Users
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="Electricians" class="side-link @(action == "Electricians" ? "active" : "")">
+                        <svg class="icon"><use href="#i-wrench" /></svg> Electricians
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="Companies" class="side-link @(action == "Companies" ? "active" : "")">
+                        <svg class="icon"><use href="#i-building" /></svg> Companies
+                    </a>
+                </div>
+                <div class="side-group">
+                    <div class="side-group-label">Marketplace</div>
+                    <a asp-controller="Dashboard" asp-action="Jobs" class="side-link @(action == "Jobs" ? "active" : "")">
+                        <svg class="icon"><use href="#i-briefcase" /></svg> Jobs
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="AIScans" class="side-link @(action == "AIScans" ? "active" : "")">
+                        <svg class="icon"><use href="#i-scan" /></svg> AI scans
+                    </a>
+                </div>
+                <div class="side-group">
+                    <div class="side-group-label">Finance</div>
+                    <a asp-controller="Dashboard" asp-action="Subscriptions" class="side-link @(action == "Subscriptions" ? "active" : "")">
+                        <svg class="icon"><use href="#i-card" /></svg> Subscriptions
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="Revenue" class="side-link @(action == "Revenue" ? "active" : "")">
+                        <svg class="icon"><use href="#i-chart" /></svg> Revenue
+                    </a>
+                </div>
+                <div class="side-group">
+                    <div class="side-group-label">Inbox</div>
+                    <a asp-controller="Dashboard" asp-action="Messages" class="side-link @(action == "Messages" ? "active" : "")">
+                        <svg class="icon"><use href="#i-message" /></svg> Contact messages
+                    </a>
+                </div>
+                <div class="side-group">
+                    <div class="side-group-label">System</div>
+                    <a asp-controller="Dashboard" asp-action="Settings" class="side-link @(action == "Settings" ? "active" : "")">
+                        <svg class="icon"><use href="#i-settings" /></svg> Settings
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="side-link">
+                        <svg class="icon"><use href="#i-globe" /></svg> View website
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="side-group">
+                    <div class="side-group-label">Overview</div>
+                    <a asp-controller="Portal" asp-action="Index" class="side-link @(controller == "Portal" && action == "Index" ? "active" : "")">
+                        <svg class="icon"><use href="#i-grid" /></svg> Dashboard
+                    </a>
+                    <a asp-controller="Portal" asp-action="Notifications" class="side-link @(action == "Notifications" ? "active" : "")">
+                        <svg class="icon"><use href="#i-bell" /></svg> Notifications
+                        @if (unread > 0)
+                        {
+                            <span class="count">@unread</span>
+                        }
+                    </a>
+                </div>
+
+                @if (isCompany)
+                {
+                    <div class="side-group">
+                        <div class="side-group-label">Hiring</div>
+                        <a asp-controller="Portal" asp-action="MyJobs" class="side-link @(action == "MyJobs" ? "active" : "")">
+                            <svg class="icon"><use href="#i-briefcase" /></svg> My jobs
+                        </a>
+                        <a asp-controller="Portal" asp-action="PostJob" class="side-link @(action == "PostJob" ? "active" : "")">
+                            <svg class="icon"><use href="#i-plus" /></svg> Post a job
+                        </a>
+                        <a asp-controller="Portal" asp-action="Applications" class="side-link @(action == "Applications" ? "active" : "")">
+                            <svg class="icon"><use href="#i-file" /></svg> Applications
+                        </a>
+                        <a asp-controller="Portal" asp-action="Talent" class="side-link @(action == "Talent" ? "active" : "")">
+                            <svg class="icon"><use href="#i-users" /></svg> Find talent
+                        </a>
+                    </div>
+                }
+                else if (isElectrician)
+                {
+                    <div class="side-group">
+                        <div class="side-group-label">Work</div>
+                        <a asp-controller="Jobs" asp-action="Index" class="side-link @(controller == "Jobs" ? "active" : "")">
+                            <svg class="icon"><use href="#i-search" /></svg> Find jobs
+                        </a>
+                        <a asp-controller="Portal" asp-action="Applications" class="side-link @(action == "Applications" ? "active" : "")">
+                            <svg class="icon"><use href="#i-file" /></svg> My applications
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="side-group">
+                        <div class="side-group-label">Services</div>
+                        <a asp-controller="Jobs" asp-action="Index" class="side-link @(controller == "Jobs" ? "active" : "")">
+                            <svg class="icon"><use href="#i-search" /></svg> Browse jobs
+                        </a>
+                    </div>
+                }
+
+                <div class="side-group">
+                    <div class="side-group-label">Intelligence</div>
+                    <a asp-controller="AIScan" asp-action="Index" class="side-link @(controller == "AIScan" && action == "Index" ? "active" : "")">
+                        <svg class="icon"><use href="#i-sparkles" /></svg> New AI scan
+                    </a>
+                    <a asp-controller="AIScan" asp-action="MyScans" class="side-link @(action == "MyScans" ? "active" : "")">
+                        <svg class="icon"><use href="#i-scan" /></svg> My reports
+                    </a>
+                    <a asp-controller="Calculator" asp-action="Index" class="side-link @(controller == "Calculator" ? "active" : "")">
+                        <svg class="icon"><use href="#i-calculator" /></svg> Wire calculator
+                    </a>
+                </div>
+
+                <div class="side-group">
+                    <div class="side-group-label">Account</div>
+                    <a asp-controller="Portal" asp-action="Messages" class="side-link @(action == "Messages" ? "active" : "")">
+                        <svg class="icon"><use href="#i-message" /></svg> Messages
+                    </a>
+                    <a asp-controller="Portal" asp-action="Subscription" class="side-link @(action == "Subscription" ? "active" : "")">
+                        <svg class="icon"><use href="#i-card" /></svg> Subscription
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="side-link">
+                        <svg class="icon"><use href="#i-globe" /></svg> View website
+                    </a>
+                </div>
+            }
+        </div>
+
+        <div class="side-foot">
+            <div class="side-user">
+                <span class="avatar">@initials</span>
+                <div class="meta">
+                    <strong>@displayName</strong>
+                    <span>@roleName</span>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="icon-btn" aria-label="Sign out" title="Sign out">
+                        <svg class="icon"><use href="#i-logout" /></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" data-sidebar-toggle></div>
+
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="icon-btn mobile-menu-btn" data-sidebar-toggle aria-label="Open navigation">
+                    <svg class="icon"><use href="#i-menu" /></svg>
+                </button>
+                <div>
+                    <div class="topbar-crumb">
+                        <span>@roleName workspace</span>
+                        <span class="sep">/</span>
+                        <strong>@pageTitle</strong>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(pageSubtitle))
+                    {
+                        <p class="topbar-sub">@pageSubtitle</p>
+                    }
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <form class="topbar-search" asp-controller="@(isAdmin ? "Dashboard" : "Jobs")" asp-action="@(isAdmin ? "Users" : "Index")" method="get">
+                    <svg class="icon icon-sm"><use href="#i-search" /></svg>
+                    <input type="search" name="q" placeholder="@(isAdmin ? "Search users…" : "Search jobs…")" aria-label="Search" />
+                </form>
+                <a asp-controller="Portal" asp-action="Notifications" class="icon-btn" aria-label="Notifications">
+                    <svg class="icon"><use href="#i-bell" /></svg>
+                    @if (unread > 0)
+                    {
+                        <span class="dot"></span>
+                    }
+                </a>
+                <a asp-controller="Portal" asp-action="Messages" class="icon-btn" aria-label="Messages">
+                    <svg class="icon"><use href="#i-message" /></svg>
+                </a>
+                <a asp-controller="Portal" asp-action="Index" class="user-chip">
+                    <span class="avatar avatar-sm">@initials</span>
+                    <div class="meta">
+                        <strong>@displayName</strong>
+                        <span>@roleName</span>
+                    </div>
+                    <svg class="icon chev"><use href="#i-arrow-down" /></svg>
+                </a>
+            </div>
+        </header>
+
+        <div class="content">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+@if (success != null)
+{
+    <div class="toast success" role="status"><svg class="icon"><use href="#i-check" /></svg><span>@success</span></div>
+}
+@if (error != null)
+{
+    <div class="toast error" role="alert"><svg class="icon"><use href="#i-alert" /></svg><span>@error</span></div>
+}
+@if (info != null)
+{
+    <div class="toast" role="status"><svg class="icon"><use href="#i-info" /></svg><span>@info</span></div>
+}
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

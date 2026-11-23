@@ -1,0 +1,57 @@
+@{
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · ElectroScan AI</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<partial name="_IconSprite" />
+
+<div class="auth-wrap">
+    <aside class="auth-side">
+        <a asp-controller="Home" asp-action="Index" class="brand">
+            <span class="brand-mark"><svg class="icon"><use href="#i-bolt" /></svg></span>
+            <span>ElectroScan AI<small>Electrical Intelligence</small></span>
+        </a>
+
+        <div style="position:relative">
+            <span class="eyebrow"><span class="pulse"></span> Trusted on 1,200+ sites</span>
+            <h2>Every inspection, on record.</h2>
+            <p>One workspace for AI diagnostics, verified talent and a job pipeline that actually closes.</p>
+
+            <div class="auth-points">
+                <div class="auth-point"><svg class="icon"><use href="#i-scan" /></svg> Scored panel reports in under five minutes</div>
+                <div class="auth-point"><svg class="icon"><use href="#i-shield" /></svg> Certification-checked electrician profiles</div>
+                <div class="auth-point"><svg class="icon"><use href="#i-chart" /></svg> Portfolio dashboards for multi-site teams</div>
+            </div>
+        </div>
+
+        <div class="small muted" style="position:relative">
+            © @DateTime.UtcNow.Year ElectroScan AI · IEC-aligned inspection workflow
+        </div>
+    </aside>
+
+    <main class="auth-main">
+        @if (success != null)
+{
+    <div class="alert alert-success"><svg class="icon"><use href="#i-check" /></svg><span>@success</span></div>
+}
+@if (error != null)
+{
+    <div class="alert alert-error"><svg class="icon"><use href="#i-alert" /></svg><span>@error</span></div>
+}
+        @RenderBody()
+    </main>
+</div>
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

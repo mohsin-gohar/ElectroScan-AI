@@ -1,0 +1,104 @@
+@model ContactViewModel
+@{
+    ViewData["Title"] = "Contact";
+}
+
+<section class="hero" style="padding:3.6rem 0 1.4rem">
+    <div class="container">
+        <div class="section-head reveal" style="margin-bottom:0">
+            <span class="eyebrow"><span class="pulse"></span> We reply within one business day</span>
+            <h1 style="font-size:clamp(2.1rem,4vw,3.2rem)">Let's talk about <span class="gradient-text">your site.</span></h1>
+            <p class="section-sub">Inspections, enterprise rollout, partnerships or a billing question — one form, one team.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="grid grid-2" style="gap:2rem;align-items:start">
+            <div class="grid" style="gap:1rem">
+                <div class="card card-pad reveal">
+                    <div class="flex gap-2" style="align-items:center">
+                        <div class="icon-box" style="margin:0"><svg class="icon"><use href="#i-mail" /></svg></div>
+                        <div>
+                            <div class="small muted">Email</div>
+                            <strong>hello@electroscann.ai</strong>
+                        </div>
+                    </div>
+                    <p class="small muted" style="margin:0.9rem 0 0">Best for detailed scope, attachments and enterprise enquiries.</p>
+                </div>
+
+                <div class="card card-pad reveal">
+                    <div class="flex gap-2" style="align-items:center">
+                        <div class="icon-box green" style="margin:0"><svg class="icon"><use href="#i-phone" /></svg></div>
+                        <div>
+                            <div class="small muted">Phone</div>
+                            <strong>+92 42 3577 1234</strong>
+                        </div>
+                    </div>
+                    <p class="small muted" style="margin:0.9rem 0 0">Monday to Saturday, 9:00–18:00 PKT. Emergency line for active jobs.</p>
+                </div>
+
+                <div class="card card-pad reveal">
+                    <div class="flex gap-2" style="align-items:center">
+                        <div class="icon-box amber" style="margin:0"><svg class="icon"><use href="#i-pin" /></svg></div>
+                        <div>
+                            <div class="small muted">Head office</div>
+                            <strong>Gulberg III, Lahore</strong>
+                        </div>
+                    </div>
+                    <p class="small muted" style="margin:0.9rem 0 0">Site visits by appointment. Remote inspections available nationwide.</p>
+                </div>
+
+                <div class="alert alert-info" style="margin:0">
+                    <svg class="icon"><use href="#i-clock" /></svg>
+                    <span>Average first response time this month: <strong>3h 12m</strong>.</span>
+                </div>
+            </div>
+
+            <div class="card card-pad reveal">
+                <h2 style="font-size:1.2rem;margin-bottom:0.3rem">Send a message</h2>
+                <p class="small muted" style="margin-bottom:1.4rem">Fields marked with an asterisk are required.</p>
+
+                <form asp-controller="Home" asp-action="Contact" method="post" data-loading="Sending…" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label asp-for="Name">Full name *</label>
+                            <input asp-for="Name" class="input" placeholder="e.g. Ahmed Raza" autocomplete="name" />
+                            <span asp-validation-for="Name" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="Email">Email *</label>
+                            <input asp-for="Email" class="input" placeholder="you@company.com" autocomplete="email" />
+                            <span asp-validation-for="Email" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="Phone">Phone</label>
+                            <input asp-for="Phone" class="input" placeholder="+92 300 0000000" autocomplete="tel" />
+                            <span asp-validation-for="Phone" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="Subject">Subject *</label>
+                            <input asp-for="Subject" class="input" placeholder="e.g. Panel audit for 4 sites" />
+                            <span asp-validation-for="Subject" class="field-validation-error"></span>
+                        </div>
+                        <div class="form-field span-2">
+                            <label asp-for="Message">Message *</label>
+                            <textarea asp-for="Message" class="textarea" placeholder="Tell us about the site, the scope and the timeline."></textarea>
+                            <span asp-validation-for="Message" class="field-validation-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="between wrap" style="margin-top:0.4rem">
+                        <span class="small muted">We never share your details.</span>
+                        <button type="submit" class="btn btn-primary">
+                            Send message <svg class="icon icon-sm"><use href="#i-arrow-right" /></svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

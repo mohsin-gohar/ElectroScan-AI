@@ -1,0 +1,83 @@
+@{
+    ViewData["Title"] = "FAQ";
+}
+
+<section class="hero" style="padding:3.6rem 0 1.4rem">
+    <div class="container">
+        <div class="section-head center reveal" style="margin-bottom:0">
+            <span class="eyebrow"><span class="pulse"></span> Answers</span>
+            <h1 style="font-size:clamp(2.1rem,4vw,3.2rem)">Frequently asked <span class="gradient-text">questions.</span></h1>
+            <p class="section-sub">Everything about inspections, accounts, hiring and billing. Still stuck? The team replies within one business day.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container" style="max-width:860px">
+        <div class="accordion">
+            <details open>
+                <summary>How accurate is the AI inspection?</summary>
+                <div class="acc-body">
+                    The engine applies deterministic electrical rules — voltage tolerance, insulation thresholds, load headroom,
+                    protective device coordination and panel age — to the readings you provide. It is a decision-support tool:
+                    a qualified electrician should always verify findings on site before remediation.
+                </div>
+            </details>
+            <details>
+                <summary>Do I need special equipment to run a scan?</summary>
+                <div class="acc-body">
+                    No. A standard multimeter and insulation tester cover the core inputs. Thermal images can be attached as
+                    supporting evidence, but the report is generated from the numeric readings you enter.
+                </div>
+            </details>
+            <details>
+                <summary>Who can join as an electrician?</summary>
+                <div class="acc-body">
+                    Electricians register with their certification details. Profiles are reviewed before the verified badge is
+                    applied. Verified profiles appear in the company talent directory and can apply to marketplace jobs.
+                </div>
+            </details>
+            <details>
+                <summary>How does hiring work for companies?</summary>
+                <div class="acc-body">
+                    Post a scoped job with a budget and deadline. Applications arrive in one pipeline where you can shortlist,
+                    accept or reject. Accepting a proposal notifies the electrician and records the decision in the activity log.
+                </div>
+            </details>
+            <details>
+                <summary>Can I export my reports and data?</summary>
+                <div class="acc-body">
+                    Yes. Every scan report has a print view, and administrators can export the user directory as CSV.
+                    Reports stay in your account so you can compare inspections over time.
+                </div>
+            </details>
+            <details>
+                <summary>What happens if I cancel my subscription?</summary>
+                <div class="acc-body">
+                    Your account reverts to the free tier at the end of the billing period. Existing reports remain accessible;
+                    new scans beyond the free allowance require an active plan.
+                </div>
+            </details>
+            <details>
+                <summary>Is my data isolated from other organisations?</summary>
+                <div class="acc-body">
+                    Yes. Access is scoped by role: clients see their own scans, companies see their own jobs and applicants,
+                    and only administrators can manage platform-wide records.
+                </div>
+            </details>
+            <details>
+                <summary>Which regions do you support?</summary>
+                <div class="acc-body">
+                    The platform is live across 42+ cities with national rate benchmarks. Currency and rate tables are configurable
+                    per deployment for enterprise customers.
+                </div>
+            </details>
+        </div>
+
+        <div class="card card-pad reveal" style="margin-top:1.6rem;text-align:center">
+            <h3 style="font-size:1.05rem">Still have a question?</h3>
+            <p class="small muted">Send it to the team and we will reply with a straight answer.</p>
+            <a asp-controller="Home" asp-action="Contact" class="btn btn-primary">Contact support</a>
+        </div>
+    </div>
+</section>

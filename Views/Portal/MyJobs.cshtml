@@ -1,0 +1,55 @@
+@model List<Job>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My jobs";
+    ViewData["Subtitle"] = "Roles you have published";
+}
+
+<div class="page-head">
+    <div>
+        <h1>My jobs</h1>
+        <p>@Model.Count roles · @Model.Count(j => j.Status == JobStatus.Open) open · @Model.Sum(j => j.JobApplications.Count) applications received</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="PostJob" class="btn btn-primary btn-sm">
+            <svg class="icon icon-sm"><use href="#i-plus" /></svg> Post a job
+        </a>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card card-pad empty">
+        <div class="empty-icon"><svg class="icon"><use href="#i-briefcase" /></svg></div>
+        <h3>No jobs published yet</h3>
+        <p>Publish a scoped role and start receiving proposals from verified electricians.</p>
+        <a asp-action="PostJob" class="btn btn-primary btn-sm">Post your first job</a>
+    </div>
+}
+else
+{
+    <div class="grid grid-3">
+        @foreach (var job in Model)
+        {
+            <article class="card card-hover job-card">
+                <div class="top">
+                    <div>
+                        <h3>@job.Title</h3>
+                        <span class="company">@job.Location · @job.Category</span>
+                    </div>
+                    <span class="badge @(job.Status == JobStatus.Open ? "badge-green" : job.Status == JobStatus.InProgress ? "badge-cyan" : "badge-slate")">@job.StatusLabel</span>
+                </div>
+
+                <div class="job-meta">
+                    <span><svg class="icon icon-sm"><use href="#i-users" /></svg>@job.JobApplications.Count applicants</span>
+                    <span><svg class="icon icon-sm"><use href="#i-calendar" /></svg>@(job.Deadline?.ToString("MMM dd") ?? "—")</span>
+                </div>
+
+                <div class="foot">
+                    <div class="budget">$@job.Budget.ToString("N0") <span>budget</span></div>
+                    <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="btn btn-ghost btn-sm">View</a>
+                </div>
+            </article>
+        }
+    </div>
+}

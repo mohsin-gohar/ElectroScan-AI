@@ -1,0 +1,112 @@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Revenue";
+    ViewData["Subtitle"] = "Payments, invoices and monthly performance";
+
+    var payments = ViewBag.Payments as List<Payment> ?? new List<Payment>();
+    var monthly = ViewBag.Monthly as List<MonthlyPoint> ?? new List<MonthlyPoint>();
+    decimal total = ViewBag.Total ?? 0m;
+    int paidCount = ViewBag.PaidCount ?? 0;
+    decimal average = ViewBag.Average ?? 0m;
+    var chronological = Enumerable.Reverse(monthly).ToList();
+    var peak = monthly.Count == 0 ? 0 : monthly.Max(m => m.Amount);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Revenue</h1>
+        <p>@paidCount paid invoices · $@total.ToString("N0") collected · $@average.ToString("N0") average invoice</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="ExportUsers" class="btn btn-ghost btn-sm">
+            <svg class="icon icon-sm"><use href="#i-download" /></svg> Export accounts
+        </a>
+    </div>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Collected</span><span class="kpi-icon"><svg class="icon"><use href="#i-card" /></svg></span></div>
+        <div class="kpi-value" data-count="@((double)total)" data-prefix="$">$0</div>
+        <div class="kpi-foot"><span>@paidCount paid invoices</span></div>
+    </article>
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Average invoice</span><span class="kpi-icon"><svg class="icon"><use href="#i-trend" /></svg></span></div>
+        <div class="kpi-value" data-count="@((double)average)" data-prefix="$">$0</div>
+        <div class="kpi-foot"><span>per transaction</span></div>
+    </article>
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Peak month</span><span class="kpi-icon"><svg class="icon"><use href="#i-chart" /></svg></span></div>
+        <div class="kpi-value" data-count="@((double)peak)" data-prefix="$">$0</div>
+        <div class="kpi-foot"><span>best performing period</span></div>
+    </article>
+</div>
+
+<section class="card mt-2">
+    <div class="card-head">
+        <div>
+            <h3>Monthly collections</h3>
+            <div class="sub">Grouped by payment month</div>
+        </div>
+        <span class="badge badge-cyan">@monthly.Count months</span>
+    </div>
+    <div class="card-body">
+        <div class="chart" style="height:230px">
+            @foreach (var point in chronological)
+            {
+                <div class="chart-bar">
+                    <div class="bar" style="height:@(point.HeightPercent)%">
+                        <span class="tip">$@point.Amount.ToString("N0") · @point.Count invoices</span>
+                    </div>
+                    <span class="lbl">@point.Label</span>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="card mt-2">
+    <div class="card-head">
+        <div>
+            <h3>Recent transactions</h3>
+            <div class="sub">Latest 60 payments</div>
+        </div>
+    </div>
+    <div class="table-wrap" style="border:0;border-radius:0;background:transparent">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var payment in payments)
+                {
+                    <tr>
+                        <td class="mono">@(payment.TransactionRef ?? $"PAY-{payment.Id:0000}")</td>
+                        <td>
+                            <div class="cell-person">
+                                <span class="avatar avatar-sm">@(payment.User?.Initials ?? "?")</span>
+                                <div>
+                                    <span class="primary-cell">@(payment.User?.FullName ?? "—")</span>
+                                    <span class="sub-cell">@(payment.User?.Email ?? "")</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="nowrap">$@payment.Amount.ToString("N0")</td>
+                        <td>@payment.Method</td>
+                        <td>
+                            <span class="badge @(payment.Status == PaymentStatus.Paid ? "badge-green" : payment.Status == PaymentStatus.Pending ? "badge-amber" : "badge-red")">@payment.Status</span>
+                        </td>
+                        <td class="nowrap">@payment.PaymentDate.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

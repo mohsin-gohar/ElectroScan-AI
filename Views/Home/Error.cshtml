@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Error " + ViewBag.Code;
+    var code = (int)ViewBag.Code;
+}
+
+<section class="section" style="display:flex;align-items:center;min-height:70vh">
+    <div class="container" style="max-width:620px">
+        <div class="card card-pad center reveal in">
+            <div class="empty-icon" style="width:64px;height:64px;border-radius:18px">
+                <svg class="icon" style="width:28px;height:28px"><use href="#i-alert" /></svg>
+            </div>
+            <div class="eyebrow" style="margin-inline:auto">Error @code</div>
+            <h1 style="font-size:1.9rem">@ViewBag.Message</h1>
+            <p class="muted">
+                @if (code == 404)
+                {
+                    <span>The page may have moved, or the link may be incomplete. Try the marketplace or your workspace.</span>
+                }
+                else
+                {
+                    <span>The request could not be completed. If it keeps happening, contact support with the code above.</span>
+                }
+            </p>
+            <div class="flex gap-2" style="justify-content:center;flex-wrap:wrap;margin-top:1.4rem">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to home</a>
+                <a asp-controller="Jobs" asp-action="Index" class="btn btn-ghost">Browse jobs</a>
+                <a asp-controller="Home" asp-action="Contact" class="btn btn-ghost">Contact support</a>
+            </div>
+        </div>
+    </div>
+</section>

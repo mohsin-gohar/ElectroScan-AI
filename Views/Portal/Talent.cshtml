@@ -1,0 +1,51 @@
+@model List<Electrician>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Find talent";
+    ViewData["Subtitle"] = "Verified electricians ready for work";
+    var search = ViewBag.Search as string;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Talent directory</h1>
+        <p>@Model.Count profiles · @Model.Count(e => e.IsVerified) verified · sorted by rating</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="PostJob" class="btn btn-primary btn-sm">
+            <svg class="icon icon-sm"><use href="#i-plus" /></svg> Post a job
+        </a>
+    </div>
+</div>
+
+<div class="card" style="padding:0.85rem 1rem;margin-bottom:1.2rem">
+    <form method="get" asp-action="Talent" class="filter-bar" style="margin:0">
+        <div style="flex:1;min-width:220px">
+            <input type="search" name="q" value="@search" class="input" placeholder="Search by name, specialty or city…" aria-label="Search talent" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a asp-action="Talent" class="btn btn-ghost btn-sm">Reset</a>
+        }
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card card-pad empty">
+        <div class="empty-icon"><svg class="icon"><use href="#i-users" /></svg></div>
+        <h3>No matches</h3>
+        <p>Try a different specialty, city or name.</p>
+        <a asp-action="Talent" class="btn btn-ghost btn-sm">Clear search</a>
+    </div>
+}
+else
+{
+    <div class="grid grid-4">
+        @foreach (var electrician in Model)
+        {
+            <partial name="_TalentCard" model="electrician" />
+        }
+    </div>
+}

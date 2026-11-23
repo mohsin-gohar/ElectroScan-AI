@@ -1,0 +1,81 @@
+@model List<Subscription>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Subscriptions";
+    ViewData["Subtitle"] = "Recurring revenue and plan status";
+    decimal mrr = ViewBag.Mrr ?? 0m;
+    int active = ViewBag.Active ?? 0;
+    int trials = ViewBag.Trials ?? 0;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Subscriptions</h1>
+        <p>@Model.Count records · @active active · @trials on trial</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Revenue" class="btn btn-ghost btn-sm">
+            <svg class="icon icon-sm"><use href="#i-chart" /></svg> Revenue report
+        </a>
+    </div>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.2rem">
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Monthly recurring</span><span class="kpi-icon"><svg class="icon"><use href="#i-card" /></svg></span></div>
+        <div class="kpi-value">$@mrr.ToString("N0")</div>
+        <div class="kpi-foot"><span>from active plans</span></div>
+    </article>
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Active plans</span><span class="kpi-icon"><svg class="icon"><use href="#i-check" /></svg></span></div>
+        <div class="kpi-value">@active</div>
+        <div class="kpi-foot"><span>@(Model.Count - active) inactive</span></div>
+    </article>
+    <article class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Trials</span><span class="kpi-icon"><svg class="icon"><use href="#i-clock" /></svg></span></div>
+        <div class="kpi-value">@trials</div>
+        <div class="kpi-foot"><span>awaiting conversion</span></div>
+    </article>
+</div>
+
+<div class="card" style="padding:0.85rem 1rem;margin-bottom:1rem">
+    <input type="search" class="input" placeholder="Filter by customer, plan or status…" data-table-filter="#subscriptionsTable" aria-label="Filter subscriptions" />
+</div>
+
+<div class="table-wrap">
+    <table class="data" id="subscriptionsTable">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Plan</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Started</th>
+                <th>Renews</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var subscription in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="cell-person">
+                            <span class="avatar avatar-sm">@(subscription.User?.Initials ?? "?")</span>
+                            <div>
+                                <span class="primary-cell">@(subscription.User?.FullName ?? "—")</span>
+                                <span class="sub-cell">@(subscription.User?.Email ?? "")</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-cyan">@subscription.Plan</span></td>
+                    <td class="nowrap">$@subscription.Amount.ToString("N0")<span class="small muted"> /mo</span></td>
+                    <td>
+                        <span class="badge @(subscription.Status == SubscriptionStatus.Active ? "badge-green" : subscription.Status == SubscriptionStatus.Trial ? "badge-amber" : "badge-slate")">@subscription.Status</span>
+                    </td>
+                    <td class="nowrap">@subscription.StartedAt.ToString("MMM dd, yyyy")</td>
+                    <td class="nowrap">@(subscription.ExpiresAt?.ToString("MMM dd, yyyy") ?? "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

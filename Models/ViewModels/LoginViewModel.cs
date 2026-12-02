@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Electroscann_ai.Models.ViewModels
+namespace ElectroScanAI.Models.ViewModels
 {
     public class LoginViewModel
     {

@@ -1,0 +1,13 @@
+@model IEnumerable<Job>
+@{ ViewData["Title"] = "Jobs"; }
+<h1>Jobs</h1>
+<table class="table">
+    <thead><tr><th>Title</th><th>Company</th><th>Budget</th><th>Status</th><th>Created</th></tr></thead>
+    <tbody>
+    @foreach (var j in Model)
+    {
+        <tr><td>@j.Title</td><td>@j.Company?.CompanyName</td><td>$@j.Budget</td><td>@j.Status</td><td>@j.CreatedAt.ToString("g")</td></tr>
+    }
+    </tbody>
+</table>
+<a asp-action="Index" class="btn btn-outline">Back</a>

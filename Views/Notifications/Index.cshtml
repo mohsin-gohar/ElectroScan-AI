@@ -1,0 +1,24 @@
+@model IEnumerable<Notification>
+@{ ViewData["Title"] = "Notifications"; }
+<h1>Notifications</h1>
+<form asp-action="MarkAllRead" method="post" class="inline-form">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-outline">Mark all read</button>
+</form>
+<ul class="list">
+@foreach (var n in Model)
+{
+    <li class="@(n.IsRead ? "" : "unread")">
+        <strong>@n.Title</strong> <span class="muted">@n.CreatedAt.ToString("g")</span>
+        <p>@n.Body</p>
+        @if (!n.IsRead)
+        {
+            <form asp-action="MarkRead" method="post" class="inline-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@n.Id" />
+                <button type="submit" class="btn-sm">Mark read</button>
+            </form>
+        }
+    </li>
+}
+</ul>

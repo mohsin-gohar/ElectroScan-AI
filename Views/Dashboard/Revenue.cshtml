@@ -1,0 +1,13 @@
+@model IEnumerable<ElectroScanAI.Controllers.DashboardController.MonthlyRevenue>
+@{ ViewData["Title"] = "Revenue"; }
+<h1>Monthly Revenue</h1>
+<table class="table">
+    <thead><tr><th>Year</th><th>Month</th><th>Amount</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr><td>@r.Year</td><td>@r.Month</td><td>$@r.Amount</td></tr>
+    }
+    </tbody>
+</table>
+<a asp-action="Index" class="btn btn-outline">Back</a>

@@ -1,8 +1,8 @@
 using ElectroScanAI.Models.Entities;
-using Electroscann_ai.Models;
+using ElectroScanAI.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace Electroscann_ai.Data
+namespace ElectroScanAI.Data
 {
     public class ElectroscannDbContext : Microsoft.EntityFrameworkCore.DbContext
     {
@@ -63,7 +63,7 @@ namespace Electroscann_ai.Data
 
             modelBuilder.Entity<Review>()
                 .HasOne(r => r.Electrician)
-                .WithMany()
+                .WithMany(e => e.Reviews)
                 .HasForeignKey(r => r.ElectricianId)
                 .OnDelete(DeleteBehavior.Cascade);
 

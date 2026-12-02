@@ -1,0 +1,58 @@
+@model IEnumerable<User>
+@{ ViewData["Title"] = "Users"; }
+<h1>Users</h1>
+<table class="table" id="usersTable">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr data-id="@u.Id">
+            <td>@u.FullName</td>
+            <td>@u.Email</td>
+            <td>@u.Role</td>
+            <td>@(u.IsActive ? "Active" : "Inactive")</td>
+            <td>@u.CreatedAt.ToString("g")</td>
+            <td>
+                <button class="btn-sm" onclick="editUser(@u.Id,'@u.FullName','@u.Email','@u.Role','@(u.IsActive?"Active":"Inactive")')">Edit</button>
+                <button class="btn-sm danger" onclick="deleteUser(@u.Id)">Delete</button>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<div id="editModal" class="modal" style="display:none">
+    <div class="modal-box">
+        <h3>Edit User</h3>
+        <input type="hidden" id="eId" />
+        <div class="field"><label>Name</label><input id="eName" /></div>
+        <div class="field"><label>Email</label><input id="eEmail" /></div>
+        <div class="field"><label>Role</label><select id="eRole"><option>Admin</option><option>Electrician</option><option>Company</option><option>Client</option></select></div>
+        <div class="field"><label>Status</label><select id="eStatus"><option>Active</option><option>Inactive</option></select></div>
+        <button class="btn" onclick="saveUser()">Save</button>
+        <button class="btn btn-outline" onclick="document.getElementById('editModal').style.display='none'">Cancel</button>
+    </div>
+</div>
+<script>
+function editUser(id,name,email,role,status){
+    document.getElementById('eId').value=id;
+    document.getElementById('eName').value=name;
+    document.getElementById('eEmail').value=email;
+    document.getElementById('eRole').value=role;
+    document.getElementById('eStatus').value=status;
+    document.getElementById('editModal').style.display='flex';
+}
+async function saveUser(){
+    const body={Id:parseInt(document.getElementById('eId').value),FullName:document.getElementById('eName').value,Email:document.getElementById('eEmail').value,Role:document.getElementById('eRole').value,Status:document.getElementById('eStatus').value};
+    const res=await fetch('/Dashboard/UpdateUser',{method:'POST',headers:{'Content-Type':'application/json','RequestVerificationToken':document.querySelector('input[name=__RequestVerificationToken]').value},body:JSON.stringify(body)});
+    const data=await res.json();
+    if(data.success){location.reload();}else{alert(data.message);}
+}
+async function deleteUser(id){
+    if(!confirm('Delete user?'))return;
+    const token=document.querySelector('input[name=__RequestVerificationToken]').value;
+    const res=await fetch('/Dashboard/DeleteUser/'+id,{method:'POST',headers:{'RequestVerificationToken':token}});
+    const data=await res.json();
+    if(data.success){location.reload();}else{alert(data.message);}
+}
+</script>
+@Html.AntiForgeryToken()

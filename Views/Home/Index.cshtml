@@ -1,0 +1,34 @@
+@{ ViewData["Title"] = "Home"; }
+<section class="hero">
+    <h1>AI-Powered Electrical Intelligence</h1>
+    <p>For electricians, companies, clients, and administrators — one platform for scanning, calculating, hiring, and managing electrical work.</p>
+    <div class="hero-actions">
+        <a asp-controller="Account" asp-action="Register" class="btn">Get Started</a>
+        <a asp-controller="Home" asp-action="Services" class="btn btn-outline">Explore Services</a>
+    </div>
+</section>
+<section class="stats">
+    <div class="stat"><span>@ViewBag.TotalUsers</span><label>Users</label></div>
+    <div class="stat"><span>@ViewBag.TotalElectricians</span><label>Electricians</label></div>
+    <div class="stat"><span>@ViewBag.TotalJobs</span><label>Jobs</label></div>
+</section>
+<section class="features">
+    <div class="card"><h3>AI Scanner</h3><p>Upload panel photos for instant issue detection.</p><a asp-action="AIScanner">Try it →</a></div>
+    <div class="card"><h3>Wire Calculator</h3><p>Compute conductor size and breaker rating.</p><a asp-action="Calculator">Calculate →</a></div>
+    <div class="card"><h3>Job Marketplace</h3><p>Post jobs, apply, and hire verified electricians.</p><a asp-controller="Jobs" asp-action="Index">Browse jobs →</a></div>
+    <div class="card"><h3>Subscriptions</h3><p>Flexible plans for every role.</p><a asp-action="Pricing">View plans →</a></div>
+</section>
+<section>
+    <h2>Recent Jobs</h2>
+    <div class="grid">
+        @foreach (var j in (IEnumerable<Job>)ViewBag.RecentJobs)
+        {
+            <div class="card">
+                <h4>@j.Title</h4>
+                <p class="muted">@j.Company?.CompanyName · @j.Location</p>
+                <p>Budget: $@j.Budget</p>
+                <a asp-controller="Jobs" asp-action="Details" asp-route-id="@j.Id">View →</a>
+            </div>
+        }
+    </div>
+</section>

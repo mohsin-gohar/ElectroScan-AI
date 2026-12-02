@@ -1,0 +1,10 @@
+@model Company
+@{ ViewData["Title"] = "Company Profile"; }
+<h1>Edit Company Profile</h1>
+<form asp-action="Profile" method="post" class="form">
+    @Html.AntiForgeryToken()
+    <div class="field"><label>Company Name</label><input asp-for="CompanyName" /></div>
+    <div class="field"><label>Description</label><textarea asp-for="Description"></textarea></div>
+    <div class="field"><label>Location</label><input asp-for="Location" /></div>
+    <button type="submit" class="btn">Save</button>
+</form>

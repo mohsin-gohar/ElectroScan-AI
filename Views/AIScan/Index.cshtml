@@ -1,0 +1,15 @@
+@model IEnumerable<AIScan>
+@{ ViewData["Title"] = "My Scans"; }
+<h1>My AI Scans</h1>
+<a asp-action="Create" class="btn">New Scan</a>
+<div class="grid" style="margin-top:1rem">
+@foreach (var s in Model)
+{
+    <div class="card">
+        <h4>@s.ScanType Scan</h4>
+        <p class="muted">@s.CreatedAt.ToString("g")</p>
+        <p>@s.Summary</p>
+        <a asp-action="Report" asp-route-id="@s.Id">View Report →</a>
+    </div>
+}
+</div>

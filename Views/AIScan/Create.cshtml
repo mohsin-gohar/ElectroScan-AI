@@ -1,0 +1,9 @@
+@{ ViewData["Title"] = "New Scan"; }
+<h1>New AI Scan</h1>
+<form asp-action="Create" method="post" class="form">
+    @Html.AntiForgeryToken()
+    <div class="field"><label>Scan Type</label>
+        <select name="scanType"><option>Panel</option><option>Wiring</option><option>Outlet</option><option>General</option></select></div>
+    <div class="field"><label>Notes</label><textarea name="notes"></textarea></div>
+    <button type="submit" class="btn">Analyze</button>
+</form>

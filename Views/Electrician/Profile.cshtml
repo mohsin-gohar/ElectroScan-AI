@@ -1,0 +1,11 @@
+@model Electrician
+@{ ViewData["Title"] = "Profile"; }
+<h1>Edit Profile</h1>
+<form asp-action="Profile" method="post" class="form">
+    @Html.AntiForgeryToken()
+    <div class="field"><label>Full Name</label><input name="User.FullName" value="@Model.User?.FullName" /></div>
+    <div class="field"><label>Bio</label><textarea asp-for="Bio"></textarea></div>
+    <div class="field"><label>License Number</label><input asp-for="LicenseNumber" /></div>
+    <div class="field"><label>Experience (years)</label><input asp-for="ExperienceYears" type="number" /></div>
+    <button type="submit" class="btn">Save</button>
+</form>

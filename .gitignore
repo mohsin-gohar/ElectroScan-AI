@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+publish-output/
+
+# Local database
+*.db
+*.db-shm
+*.db-wal
+
+# User-specific / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets / environment
+.env
+*.env.local

@@ -1,0 +1,12 @@
+@model IEnumerable<Payment>
+@{ ViewData["Title"] = "Payments"; }
+<h1>My Payments</h1>
+<table class="table">
+    <thead><tr><th>Amount</th><th>Status</th><th>Date</th><th>Description</th></tr></thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr><td>$@p.Amount</td><td>@p.Status</td><td>@p.PaymentDate.ToString("g")</td><td>@p.Description</td></tr>
+    }
+    </tbody>
+</table>

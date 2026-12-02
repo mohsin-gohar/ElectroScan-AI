@@ -1,0 +1,15 @@
+@model IEnumerable<Message>
+@{ ViewData["Title"] = "Messages"; }
+<h1>Messages</h1>
+<a asp-action="New" class="btn">New Message</a>
+<div class="list">
+@foreach (var m in Model)
+{
+    var otherId = m.SenderId == (int)ViewBag.Me ? m.ReceiverId : m.SenderId;
+    <a class="list-item" asp-action="Conversation" asp-route-userId="@otherId">
+        <strong>@(m.SenderId == (int)ViewBag.Me ? m.Receiver?.FullName : m.Sender?.FullName)</strong>
+        <span class="muted">@m.Content</span>
+        <small>@m.SentAt.ToString("g")</small>
+    </a>
+}
+</div>

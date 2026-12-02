@@ -1,0 +1,38 @@
+@model ElectroScanAI.Controllers.RegisterViewModel
+@{ ViewData["Title"] = "Register"; }
+<div class="auth-card">
+    <h2>Create Account</h2>
+    <form asp-action="Register" method="post">
+        @Html.AntiForgeryToken()
+        <div class="field">
+            <label asp-for="FullName"></label>
+            <input asp-for="FullName" />
+            <span asp-validation-for="FullName" class="err"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" />
+            <span asp-validation-for="Email" class="err"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" />
+            <span asp-validation-for="Password" class="err"></span>
+        </div>
+        <div class="field">
+            <label asp-for="ConfirmPassword"></label>
+            <input asp-for="ConfirmPassword" />
+            <span asp-validation-for="ConfirmPassword" class="err"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Role">Role</label>
+            <select asp-for="Role">
+                <option value="Client">Client</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Company">Company</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Create Account</button>
+    </form>
+    <p class="muted">Already have an account? <a asp-action="Login">Login</a></p>
+</div>

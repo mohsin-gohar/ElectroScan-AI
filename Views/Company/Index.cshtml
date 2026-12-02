@@ -1,0 +1,10 @@
+@model Company
+@{ ViewData["Title"] = "Company Dashboard"; }
+<h1>@Model.CompanyName</h1>
+<p class="muted">@Model.Location</p>
+<p>@Model.Description</p>
+<div class="grid">
+    <div class="card"><h3>My Jobs</h3><p>@Model.Jobs.Count</p><a asp-action="MyJobs" asp-controller="Jobs">Manage →</a></div>
+    <div class="card"><h3>Profile</h3><a asp-action="Profile">Edit →</a></div>
+    <div class="card"><h3>Post Job</h3><a asp-controller="Jobs" asp-action="Create">Create →</a></div>
+</div>

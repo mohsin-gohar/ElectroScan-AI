@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "Book Service"; }
+<h1>Book a Service</h1>
+<form asp-action="BookService" method="post" class="form">
+    @Html.AntiForgeryToken()
+    <div class="field"><label>Service</label>
+        <select name="service"><option>Inspection</option><option>Repair</option><option>Installation</option><option>Emergency</option></select></div>
+    <div class="field"><label>Address</label><input name="address" required /></div>
+    <div class="field"><label>Details</label><textarea name="details"></textarea></div>
+    <button type="submit" class="btn">Submit Request</button>
+</form>

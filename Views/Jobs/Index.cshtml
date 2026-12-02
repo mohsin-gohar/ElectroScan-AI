@@ -1,0 +1,20 @@
+@model IEnumerable<Job>
+@{ ViewData["Title"] = "Jobs"; }
+<h1>Browse Jobs</h1>
+<form method="get" class="form inline-form">
+    <input name="q" value="@ViewBag.Query" placeholder="Search title..." />
+    <input name="location" value="@ViewBag.Location" placeholder="Location..." />
+    <button type="submit" class="btn">Search</button>
+    @if (User.IsInRole("Company")) { <a asp-action="Create" class="btn btn-outline">Post a Job</a> }
+</form>
+<div class="grid" style="margin-top:1rem">
+@foreach (var j in Model)
+{
+    <div class="card">
+        <h4>@j.Title</h4>
+        <p class="muted">@j.Company?.CompanyName · @j.Location</p>
+        <p>Budget: $@j.Budget · Status: @j.Status</p>
+        <a asp-action="Details" asp-route-id="@j.Id">View →</a>
+    </div>
+}
+</div>

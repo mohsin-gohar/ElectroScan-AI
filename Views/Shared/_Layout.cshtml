@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? "ElectroScan AI")</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" asp-controller="Home" asp-action="Index">⚡ ElectroScan AI</a>
+            <button class="nav-toggle" type="button" aria-label="Toggle menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+            <nav class="site-nav">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Home" asp-action="Services">Services</a>
+                <a asp-controller="Home" asp-action="Pricing">Pricing</a>
+                <a asp-controller="Home" asp-action="AIScanner">AI Scanner</a>
+                <a asp-controller="Home" asp-action="Calculator">Calculator</a>
+                <a asp-controller="Home" asp-action="FAQ">FAQ</a>
+                <a asp-controller="Home" asp-action="Contact">Contact</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Jobs" asp-action="Index">Jobs</a>
+                    <a asp-controller="AIScan" asp-action="Index">My Scans</a>
+                    <a asp-controller="Messages" asp-action="Inbox">Messages</a>
+                    <a asp-controller="Notifications" asp-action="Index">Notifications</a>
+                    @if (User.IsInRole("Admin")) { <a asp-controller="Dashboard" asp-action="Index">Admin</a> }
+                    @if (User.IsInRole("Electrician")) { <a asp-controller="Electrician" asp-action="Index">Dashboard</a> }
+                    @if (User.IsInRole("Company")) { <a asp-controller="Company" asp-action="Index">Dashboard</a> }
+                    @if (User.IsInRole("Client")) { <a asp-controller="Client" asp-action="Index">Dashboard</a> }
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="link-btn">Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Login</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn-sm">Sign Up</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-main">
+        <div class="container">
+            @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+            @if (TempData["Error"] != null) { <div class="alert alert-error">@TempData["Error"]</div> }
+            @if (TempData["Result"] != null) { <div class="alert alert-info"><strong>@TempData["Result"]</strong><br />@TempData["Inputs"]</div> }
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>© @DateTime.UtcNow.Year ElectroScan AI. AI-Powered Electrical Intelligence Platform.</p>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

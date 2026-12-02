@@ -1,0 +1,19 @@
+@model IEnumerable<Message>
+@{ ViewData["Title"] = "Conversation"; }
+<h1>Conversation with @ViewBag.Other?.FullName</h1>
+<div class="chat">
+@foreach (var m in Model)
+{
+    <div class="bubble @(m.SenderId == (int)ViewBag.Me ? "me" : "them")">
+        <p>@m.Content</p>
+        <small>@m.SentAt.ToString("g")</small>
+    </div>
+}
+</div>
+<form asp-action="Send" method="post" class="form inline-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="receiverId" value="@ViewBag.Other?.Id" />
+    <input name="content" placeholder="Type a message..." required />
+    <button type="submit" class="btn">Send</button>
+</form>
+<a asp-action="Inbox" class="btn btn-outline">Back</a>

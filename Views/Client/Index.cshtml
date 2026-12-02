@@ -1,0 +1,14 @@
+@model User
+@{ ViewData["Title"] = "Client Dashboard"; }
+<h1>Welcome, @Model.FullName</h1>
+<div class="grid">
+    <div class="card"><h3>Book a Service</h3><a asp-action="BookService">Book →</a></div>
+    <div class="card"><h3>My Requests</h3><a asp-action="MyRequests">View →</a></div>
+    <div class="card"><h3>Payments</h3><a asp-action="Payments">View →</a></div>
+    <div class="card"><h3>AI Scans</h3><a asp-controller="AIScan" asp-action="Index">View →</a></div>
+</div>
+@if (ViewBag.Notifications > 0) { <p class="alert alert-info">You have @ViewBag.Notifications unread notifications.</p> }
+<h3>Recent Scans</h3>
+<ul>@foreach (var s in (IEnumerable<AIScan>)ViewBag.Scans) { <li>@s.ScanType — @s.CreatedAt.ToString("g")</li> }</ul>
+<h3>Recent Payments</h3>
+<ul>@foreach (var p in (IEnumerable<Payment>)ViewBag.Payments) { <li>$@p.Amount — @p.Status</li> }</ul>

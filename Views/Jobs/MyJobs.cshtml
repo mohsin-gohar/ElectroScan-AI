@@ -1,0 +1,15 @@
+@model IEnumerable<Job>
+@{ ViewData["Title"] = "My Jobs"; }
+<h1>My Jobs</h1>
+<a asp-action="Create" class="btn">Post a Job</a>
+<div class="grid" style="margin-top:1rem">
+@foreach (var j in Model)
+{
+    <div class="card">
+        <h4>@j.Title</h4>
+        <p class="muted">@j.Location · $@j.Budget · @j.Status</p>
+        <p>Applications: @j.JobApplications.Count</p>
+        <a asp-action="Applicants" asp-route-id="@j.Id">View Applicants →</a>
+    </div>
+}
+</div>

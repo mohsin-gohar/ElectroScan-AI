@@ -1,0 +1,13 @@
+@model IEnumerable<AIScan>
+@{ ViewData["Title"] = "AI Scans"; }
+<h1>AI Scans</h1>
+<table class="table">
+    <thead><tr><th>User</th><th>Type</th><th>Summary</th><th>Date</th></tr></thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        <tr><td>@s.User?.FullName</td><td>@s.ScanType</td><td>@s.Summary</td><td>@s.CreatedAt.ToString("g")</td></tr>
+    }
+    </tbody>
+</table>
+<a asp-action="Index" class="btn btn-outline">Back</a>

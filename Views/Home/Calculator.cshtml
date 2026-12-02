@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Calculator"; }
+<h1>Wire & Load Calculator</h1>
+<p>Calculate the right conductor size and breaker rating for your load.</p>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-controller="Calculator" asp-action="Index" class="btn">Open Calculator</a>
+}
+else
+{
+    <a asp-controller="Account" asp-action="Login" class="btn">Login to Use</a>
+}

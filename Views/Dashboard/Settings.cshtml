@@ -1,0 +1,9 @@
+@{ ViewData["Title"] = "Settings"; }
+<h1>Settings</h1>
+<p>Application configuration overview.</p>
+<ul>
+    <li>Database: SQLite (auto-fallback)</li>
+    <li>Auth: Cookie-based with roles</li>
+    <li>Environment: @Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")</li>
+</ul>
+<a asp-action="Index" class="btn btn-outline">Back</a>

@@ -1,0 +1,12 @@
+@model IEnumerable<ActivityLog>
+@{ ViewData["Title"] = "My Requests"; }
+<h1>My Service Requests</h1>
+<table class="table">
+    <thead><tr><th>Action</th><th>Details</th><th>Date</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr><td>@a.Action</td><td>@a.Details</td><td>@a.CreatedAt.ToString("g")</td></tr>
+    }
+    </tbody>
+</table>

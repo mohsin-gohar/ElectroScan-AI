@@ -1,0 +1,16 @@
+@model AIScan
+@{ ViewData["Title"] = "Scan Report"; }
+<h1>Scan Report — @Model.ScanType</h1>
+<p class="muted">@Model.CreatedAt.ToString("g") · @Model.User?.FullName</p>
+<p>@Model.Summary</p>
+<h3>Findings</h3>
+<table class="table">
+    <thead><tr><th>Issue</th><th>Severity</th><th>Recommendation</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Results)
+    {
+        <tr><td>@r.Issue</td><td>@r.Severity</td><td>@r.Recommendation</td></tr>
+    }
+    </tbody>
+</table>
+<a asp-action="Index" class="btn btn-outline">Back</a>

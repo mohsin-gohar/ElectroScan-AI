@@ -1,0 +1,17 @@
+@model Electrician
+@{ ViewData["Title"] = "Electrician Dashboard"; }
+<h1>Welcome, @Model.User?.FullName</h1>
+<p>Rating: @Model.Rating · Experience: @Model.ExperienceYears yrs</p>
+<p>@Model.Bio</p>
+<div class="grid">
+    <div class="card"><h3>My Applications</h3><p>@Model.JobApplications.Count</p><a asp-action="Applications">View →</a></div>
+    <div class="card"><h3>Profile</h3><a asp-action="Profile">Edit →</a></div>
+    <div class="card"><h3>Jobs</h3><a asp-controller="Jobs" asp-action="Index">Browse →</a></div>
+</div>
+<h3>Recent Reviews</h3>
+<ul>
+@foreach (var r in (IEnumerable<Review>)ViewBag.Reviews)
+{
+    <li>@r.Rating/5 — @r.Comment <span class="muted">(@r.Reviewer?.FullName)</span></li>
+}
+</ul>

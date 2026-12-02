@@ -1,0 +1,9 @@
+@model IEnumerable<User>
+@{ ViewData["Title"] = "New Message"; }
+<h1>New Message</h1>
+<ul class="list">
+@foreach (var u in Model)
+{
+    <li><a asp-action="Conversation" asp-route-userId="@u.Id">@u.FullName (@u.Email)</a></li>
+}
+</ul>

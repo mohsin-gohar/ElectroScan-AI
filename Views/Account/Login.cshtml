@@ -1,0 +1,27 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Login"; }
+<div class="auth-card">
+    <h2>Sign In</h2>
+    <form asp-action="Login" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+        <div class="field">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" />
+            <span asp-validation-for="Email" class="err"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" />
+            <span asp-validation-for="Password" class="err"></span>
+        </div>
+        <div class="field checkbox">
+            <input asp-for="RememberMe" /> <label asp-for="RememberMe"></label>
+        </div>
+        <button type="submit" class="btn">Login</button>
+    </form>
+    <p class="muted">No account? <a asp-action="Register">Register</a></p>
+    <div class="demo-creds">
+        <small>Demo: admin@electroscann.ai / Admin123!</small>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+@model IEnumerable<AIScan>
+@{ ViewData["Title"] = "Scan History"; }
+<h1>Scan History</h1>
+<div class="grid">
+@foreach (var s in Model)
+{
+    <div class="card">
+        <h4>@s.ScanType</h4>
+        <p class="muted">@s.CreatedAt.ToString("g")</p>
+        <a asp-action="Report" asp-route-id="@s.Id">View →</a>
+    </div>
+}
+</div>

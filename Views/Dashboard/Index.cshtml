@@ -1,0 +1,30 @@
+@model ElectroScanAI.Controllers.DashboardController.AdminDashboardViewModel
+@{ ViewData["Title"] = "Admin Dashboard"; }
+<h1>Admin Dashboard</h1>
+<div class="stats">
+    <div class="stat"><span>@Model.TotalUsers</span><label>Users</label></div>
+    <div class="stat"><span>@Model.TotalElectricians</span><label>Electricians</label></div>
+    <div class="stat"><span>@Model.TotalCompanies</span><label>Companies</label></div>
+    <div class="stat"><span>@Model.TotalJobs</span><label>Jobs</label></div>
+    <div class="stat"><span>$@Model.TotalRevenue</span><label>Revenue</label></div>
+    <div class="stat"><span>@Model.PendingApplications</span><label>Pending Apps</label></div>
+</div>
+<div class="grid" style="margin-top:1rem">
+    <a class="card" asp-action="Users">Users</a>
+    <a class="card" asp-action="Electricians">Electricians</a>
+    <a class="card" asp-action="Companies">Companies</a>
+    <a class="card" asp-action="Jobs">Jobs</a>
+    <a class="card" asp-action="Subscriptions">Subscriptions</a>
+    <a class="card" asp-action="AIScans">AI Scans</a>
+    <a class="card" asp-action="Revenue">Revenue</a>
+    <a class="card" asp-action="Messages">Messages</a>
+    <a class="card" asp-action="Settings">Settings</a>
+</div>
+<div class="pager" style="margin-top:1rem;justify-self:center">
+    <span>Page @(ViewBag.CurrentPage ?? 1) of @(ViewBag.TotalPages ?? 1)</span>
+    @if (ViewBag.TotalPages > 1)
+    {
+        <a asp-action="Index" class="btn-sm @(ViewBag.CurrentPage <= 1 ? "disabled" : "")" asp-route-page="@(ViewBag.CurrentPage - 1)">« Prev</a>
+        <a asp-action="Index" class="btn-sm @(ViewBag.CurrentPage >= (ViewBag.TotalPages ?? 1) ? "disabled" : "")" asp-route-page="@(ViewBag.CurrentPage + 1)">Next &raquo;</a>
+    }
+</div>

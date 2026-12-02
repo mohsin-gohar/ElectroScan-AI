@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "Contact"; }
+<h1>Contact Us</h1>
+<form asp-action="Contact" method="post" class="form">
+    @Html.AntiForgeryToken()
+    <div class="field"><label>Name</label><input name="name" required /></div>
+    <div class="field"><label>Email</label><input name="email" type="email" required /></div>
+    <div class="field"><label>Subject</label><input name="subject" /></div>
+    <div class="field"><label>Message</label><textarea name="message" required></textarea></div>
+    <button type="submit" class="btn">Send</button>
+</form>

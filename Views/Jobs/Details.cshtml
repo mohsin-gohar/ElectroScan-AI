@@ -1,0 +1,23 @@
+@model Job
+@{ ViewData["Title"] = Model.Title; }
+<h1>@Model.Title</h1>
+<p class="muted">@Model.Company?.CompanyName · @Model.Location</p>
+<p><strong>Budget:</strong> $@Model.Budget · <strong>Status:</strong> @Model.Status</p>
+<p>@Model.Description</p>
+@if (User.IsInRole("Electrician"))
+{
+    <form asp-action="Apply" method="post" class="form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="jobId" value="@Model.Id" />
+        <div class="field"><label>Cover Letter</label><textarea name="coverLetter"></textarea></div>
+        <button type="submit" class="btn">Apply</button>
+    </form>
+}
+<h3>Applications (@Model.JobApplications.Count)</h3>
+<ul>
+@foreach (var a in Model.JobApplications)
+{
+    <li>@a.Electrician?.User?.FullName — @a.Status (@a.AppliedAt.ToString("g"))</li>
+}
+</ul>
+<a asp-action="Index" class="btn btn-outline">Back</a>

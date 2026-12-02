@@ -1,0 +1,12 @@
+@model IEnumerable<JobApplication>
+@{ ViewData["Title"] = "My Applications"; }
+<h1>My Applications</h1>
+<table class="table">
+    <thead><tr><th>Job</th><th>Company</th><th>Status</th><th>Applied</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr><td>@a.Job?.Title</td><td>@a.Job?.Company?.CompanyName</td><td>@a.Status</td><td>@a.AppliedAt.ToString("g")</td></tr>
+    }
+    </tbody>
+</table>

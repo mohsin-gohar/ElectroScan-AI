@@ -1,0 +1,27 @@
+@model Job
+@{ ViewData["Title"] = "Applicants"; }
+<h1>Applicants — @Model.Title</h1>
+<table class="table">
+    <thead><tr><th>Name</th><th>Status</th><th>Applied</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.JobApplications)
+    {
+        <tr>
+            <td>@a.Electrician?.User?.FullName</td>
+            <td>@a.Status</td>
+            <td>@a.AppliedAt.ToString("g")</td>
+            <td>
+                <form asp-action="UpdateApplicationStatus" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="applicationId" value="@a.Id" />
+                    <select name="status">
+                        <option>Pending</option><option>Accepted</option><option>Rejected</option>
+                    </select>
+                    <button type="submit" class="btn-sm">Update</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<a asp-action="MyJobs" class="btn btn-outline">Back</a>

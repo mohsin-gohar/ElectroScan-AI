@@ -20,7 +20,6 @@ AI-Powered Electrical Intelligence Platform — for electricians, companies, cli
 ## Run Locally
 
 ```bash
-cd electroscannai
 dotnet restore
 dotnet run
 ```

@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "AI Scanner"; }
+<h1>AI Electrical Scanner</h1>
+<p>Upload a photo of your electrical panel or wiring. Our AI detects overheating, loose connections, and code violations.</p>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-controller="AIScan" asp-action="Create" class="btn">Start a Scan</a>
+}
+else
+{
+    <a asp-controller="Account" asp-action="Register" class="btn">Sign Up to Scan</a>
+}

@@ -1,0 +1,31 @@
+# Version control and CI
+.git
+.gitignore
+.github
+
+# Build output
+bin/
+obj/
+publish-output/
+
+# Tests (not needed in the runtime image)
+tests/
+
+# Local database and data
+*.db
+*.db-shm
+*.db-wal
+data/
+
+# IDE / OS
+.vs/
+.vscode/
+*.user
+.DS_Store
+Thumbs.db
+
+# Local env
+.env
+*.env.local
+Dockerfile
+.dockerignore
